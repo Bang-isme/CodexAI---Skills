@@ -390,6 +390,19 @@
       "security_policy": {"network": "none", "path_scope": "project_root_only", "redact_outputs": true, "notes": "Generated matrices retain evidence links and never include secret values."},
       "verification": {"owner": "tests/test_skill_capability_contracts.py", "command": "python -m unittest discover -s skills/tests -p test_skill_capability_contracts.py"},
       "handoff": "Return selected route, confidence, evidence, and conditions that require escalation."
+    },
+    {
+      "skill": "codex-session-diagnostics",
+      "domain": "quality",
+      "objective": "Audit a finished session for missed skills, plan drift, repeated work, and missing evidence, with secrets removed.",
+      "triggers": ["$diagnose", "$session-audit", "session audit", "why did this session drift"],
+      "resources": {"scripts": [], "references": ["references"], "assets": [], "agents": ["agents"], "templates": [], "starters": []},
+      "output_artifacts": ["redacted session diagnosis"],
+      "tool_classes": ["read_only"],
+      "risk_tier": "advisory",
+      "security_policy": {"network": "none", "path_scope": "project_root_only", "redact_outputs": true, "notes": "Read-only. Remove secrets, tokens, emails, and private URLs before any report is written."},
+      "verification": {"owner": "tests/test_v19_overhaul_contracts.py", "command": "python -m unittest skills.tests.test_v19_overhaul_contracts"},
+      "handoff": "Return cited findings and the smallest skill or workflow change that would have prevented them."
     }
   ],
   "shared_components": [

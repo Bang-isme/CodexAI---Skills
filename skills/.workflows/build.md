@@ -1,5 +1,6 @@
 ---
 name: build
+description: Use for a new feature or scoped implementation. Alias of create.
 trigger: $build
 loads: [codex-intent-context-analyzer, codex-workflow-autopilot, codex-execution-quality-gate, codex-project-memory]
 ---

@@ -1,8 +1,8 @@
 ---
 name: codex-visual-quality-gate
-description: Use after UI implementation for mechanical source checks and a rendered or fresh-eyes review.
+description: Use when a page looks rough on a phone, text is faint, keyboard focus is missing, or a UI change needs an accessibility check.
 load_priority: on-demand
-version: "18.2.0"
+version: "19.0.0"
 ---
 
 ## TL;DR
@@ -29,6 +29,10 @@ Optional craft scores use `references/anchored-craft-rubric.md`. A 1–10 score 
 Viewport anchors (CSS px at device scale 1): 1280×800, 1440×900, 1920×1080; 768×1024, 1024×768; 390×844, 844×390. These are browser emulations, not physical-device certification.
 
 ## References
+- `../codex-frontend-design/references/golden-ratio-grids.md`
+- `../codex-frontend-design/references/typography-harmonic-scales.md`
+- `../codex-frontend-design/references/anti-slop-borders-motion.md`
+- `../codex-frontend-design/references/rounding-visual-balance.md`
 - `references/anchored-craft-rubric.md`
 - `references/narrative-runtime-qa.md`
 - `../codex-frontend-design/references/anti-slop.md`

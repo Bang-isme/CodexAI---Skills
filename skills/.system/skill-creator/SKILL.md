@@ -31,6 +31,8 @@ The context window is a public good. Skills share the context window with everyt
 
 **Default assumption: Codex is already very smart.** Only add context Codex doesn't already have. Challenge each piece of information: "Does Codex really need this explanation?" and "Does this paragraph justify its token cost?"
 
+Write a new skill the way you write code: name the failure the agent makes without it, add the smallest rule that stops that failure, then move tables into `references/`. The loop and the description rules are in `references/tdd-and-sdo.md`. A description starts with `Use `, stays within 220 characters, and says when to trigger. It does not retell the whole workflow.
+
 Prefer concise examples over verbose explanations.
 
 ### Set Appropriate Degrees of Freedom

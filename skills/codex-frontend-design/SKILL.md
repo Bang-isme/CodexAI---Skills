@@ -1,8 +1,8 @@
 ---
 name: codex-frontend-design
-description: Use when designing, auditing, or redesigning a web UI; select fast, prototype, or studio from the requested scope.
+description: Use when building, redesigning, or cleaning a web UI such as landing, pricing, checkout, phone layout, faint text, focus, or accessibility.
 load_priority: on-demand
-version: "18.2.0"
+version: "19.0.0"
 ---
 
 ## TL;DR
@@ -66,8 +66,21 @@ When the user requests options or a new identity:
 - Keep source references and asset provenance with the direction notes. Do not copy reference layouts/assets wholesale.
 - For a landing page, follow `references/landing-page-anatomy.md` before choosing a shape. For pricing, follow `references/pricing-architecture.md` before choosing cards, a slider, a split, or an enterprise last-mile. Check originality against `references/grammar.md` rather than nudging a copied price or layout.
 
+## 4 Craft Pillars
+
+Load only the pillar for the decision in front of you. Do not invent a second spacing scale or radius scale.
+
+1. **Layout** — `references/golden-ratio-grids.md`. Golden section φ ≈ 1.618 (61.8% / 38.2%), Phi grid `1 : 0.618 : 1`, asymmetrical columns `7:5` or `8:4`, Swiss or modular grid, media at `1.618:1` or `16:10`, 8pt grid plus Fibonacci spacing `8, 16, 24, 40, 64, 104`, and 38%–62% negative space.
+2. **Type** — `references/typography-harmonic-scales.md`. One ratio only: Major Third `1.250`, Perfect Fourth `1.333`, silver `1.414`, Perfect Fifth `1.500`, or golden `1.618`. Fluid sizes use `clamp()`. Align to cap-height and baseline, not the CSS box.
+3. **Edges and motion** — `references/anti-slop-borders-motion.md`. Hairline borders `0.5px–1px` at 6%–10% opacity, light only on the top edge (`border-top`), elevation by surface tone, hover shifts color not layout, Expo Out `cubic-bezier(0.16, 1, 0.3, 1)`, and a `2px–4px` micro-nudge.
+4. **Radii and balance** — `references/rounding-visual-balance.md`. Outer radius = inner radius + padding, squircle corners where the platform supports them, radius steps `0, 4, 8, 16, 24, 9999`, optical nudge `1–4px`, and alternating open and dense bands.
+
 ## References
 
+- `references/golden-ratio-grids.md`
+- `references/typography-harmonic-scales.md`
+- `references/anti-slop-borders-motion.md`
+- `references/rounding-visual-balance.md`
 - `references/prototype-pipeline.md`
 - `references/existing-product-audit.md` (broad audits and redesigns of working products)
 - `references/layout-decision-framework.md`

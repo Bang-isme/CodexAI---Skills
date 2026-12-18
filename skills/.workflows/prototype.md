@@ -1,5 +1,6 @@
 ---
 name: prototype
+description: Use for an MVP, fullstack prototype, or a product built from scratch across frontend, backend, and data.
 trigger: $prototype
 loads: [codex-runtime-hook, codex-spec-driven-development, codex-role-docs, codex-plan-writer, codex-workflow-autopilot, codex-execution-quality-gate]
 ---

@@ -1,6 +1,6 @@
 ---
 name: codex-systematic-debugging
-description: Use for bugs, test failures, broken behavior, or unexpected results; enforces 4-phase root-cause debugging before fixes.
+description: Use when behavior is wrong or flaky (lúc đúng lúc sai), including oversells and double charges, before any fix.
 load_priority: on-demand
 ---
 

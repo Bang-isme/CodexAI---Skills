@@ -1,5 +1,5 @@
 {
-  "version": "18.2.0",
+  "version": "19.0.0",
   "skills": [
     "codex-master-instructions",
     "codex-intent-context-analyzer",
@@ -30,7 +30,8 @@
     "codex-branch-finisher",
     "codex-project-pulse",
     "codex-runtime-hook",
-    "codex-logical-decision-layer"
+    "codex-logical-decision-layer",
+    "codex-session-diagnostics"
   ],
   "agents": [
     "design-lead",
@@ -150,7 +151,8 @@
       "codex-branch-finisher",
       "codex-project-pulse",
       "codex-runtime-hook",
-      "codex-logical-decision-layer"
+      "codex-logical-decision-layer",
+      "codex-session-diagnostics"
     ]
   },
   "operation_runbook": ".system/OPERATION_RUNBOOK.md"

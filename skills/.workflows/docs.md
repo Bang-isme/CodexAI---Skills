@@ -1,5 +1,6 @@
 ---
 name: docs
+description: Use when writing or updating guides, READMEs, or handoff documents.
 trigger: $docs
 loads: [codex-document-writer, codex-project-memory, codex-workflow-autopilot, codex-execution-quality-gate]
 ---

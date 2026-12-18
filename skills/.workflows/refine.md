@@ -1,5 +1,6 @@
 ---
 name: refine
+description: Use when polishing a working UI for layout, type, motion, or accessibility.
 trigger: $refine
 loads: [codex-frontend-design, codex-visual-quality-gate]
 ---

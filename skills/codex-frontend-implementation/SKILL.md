@@ -1,12 +1,12 @@
 ---
 name: codex-frontend-implementation
-description: Use when implementing web UI in React, Next.js, Tailwind, CSS, or GSAP against an approved design, fast-path brief, or prototype UX contract.
+description: Use when implementing a web UI in React, Next.js, Tailwind, CSS, or GSAP, including landing, pricing, and checkout pages.
 load_priority: on-demand
-version: "18.2.0"
+version: "19.0.0"
 ---
 
 ## TL;DR
-Implement the selected brief. Honor incumbent tokens and `DESIGN.md`. Load stack recipes, then at most two craft files. Keep design exploration in `codex-frontend-design`; implement its selected direction faithfully.
+Implement the selected brief. Honor incumbent tokens, `DESIGN.md`, and the matching craft pillar (`golden-ratio-grids.md`, `typography-harmonic-scales.md`, `anti-slop-borders-motion.md`, `rounding-visual-balance.md`). Load stack recipes, then at most two craft files. Keep design exploration in `codex-frontend-design`; implement its selected direction faithfully.
 
 # Frontend Implementation
 
@@ -20,7 +20,8 @@ Implement the selected brief. Honor incumbent tokens and `DESIGN.md`. Load stack
 2. Stack recipe: `references/react-tailwind-shadcn.md` and/or `references/nextjs-app-router.md` (also load `references/nextjs-patterns.md` for caching, rendering modes, or App Router migrations)
 3. `references/accessibility-rules.md`
 4. Optional craft pattern from `references/craft-recipes.md` matching the requested effect
-5. Starter tokens: `starters/design-system.css` (OKLCH, no Inter default)
+5. Starter tokens: `starters/design-system.css` (OKLCH, 8pt Fibonacci spacing, hairline, concentric radius, Expo Out)
+6. Apply only the pillar that this change touches, from `../codex-frontend-design/references/`: `golden-ratio-grids.md`, `typography-harmonic-scales.md`, `anti-slop-borders-motion.md`, `rounding-visual-balance.md`.
 
 For GSAP, ScrollTrigger, scrubbed, or pinned scenes, also load `references/gsap-mastery.md` and follow the scene intent in the approved UX contract. Do not treat its API examples as design defaults.
 

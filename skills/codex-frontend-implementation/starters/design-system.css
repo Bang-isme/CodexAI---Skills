@@ -1,30 +1,104 @@
-﻿:root {
+/* CodexAI v19.0.0 Starter Design System — 4 Frontend Craft Pillars */
+:root {
+  /* Typography families (swap per brand; avoid generic defaults) */
   --font-display: "Fraunces", "Iowan Old Style", serif;
-  --font-sans: "Source Serif 4", "Georgia", serif;
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --bg: oklch(0.985 0.012 85);
-  --fg: oklch(0.22 0.03 85);
-  --muted: oklch(0.45 0.02 85);
-  --accent: oklch(0.55 0.14 40);
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --radius: 0.5rem;
+
+  /* Pillar 2: Fluid Harmonic Typography (mobile Major Third -> desktop Perfect Fifth / Golden) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.333rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.777rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.369rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.375rem);
+  --text-hero: clamp(2.5rem, 1.5rem + 4.2vw, 4.25rem);
+
+  /* Pillar 3: OKLCH Tonal Surface Elevation, Hairline Borders & Top Specular Bevel */
+  --surface-0: oklch(0.985 0.008 85);
+  --surface-1: oklch(0.968 0.009 85);
+  --surface-2: oklch(0.945 0.01 85);
+  --surface-3: oklch(0.995 0.004 85);
+  --bg: var(--surface-0);
+  --fg: oklch(0.2 0.02 85);
+  --muted: oklch(0.46 0.018 85);
+  --accent: oklch(0.54 0.14 40);
+  --border-hairline: oklch(0.2 0.015 85 / 0.08);
+  --border-hairline-strong: oklch(0.2 0.015 85 / 0.15);
+  --inner-bevel: inset 0 1px 0 oklch(1 0 0 / 0.72);
+
+  /* Pillar 1: 8-Point Grid + Rounded Fibonacci Spatial Scale (8, 16, 24, 40, 64, 104) */
+  --phi: 1.618;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px  (Fib 8) */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px (Fib 13 -> 16) */
+  --space-6: 1.5rem;    /* 24px (Fib 21 -> 24) */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px (Fib 34 -> 40) */
+  --space-16: 4rem;     /* 64px (Fib 55 -> 64) */
+  --space-26: 6.5rem;   /* 104px (Fib 89 -> 104) */
+
+  /* Pillar 4: Consistent 4pt/8pt Radius Scale + Concentric Helper */
+  --radius-0: 0px;
+  --radius-4: 0.25rem;
+  --radius-8: 0.5rem;
+  --radius-16: 1rem;
+  --radius-24: 1.5rem;
+  --radius-full: 9999px;
+  --radius: var(--radius-8);
+
+  /* Pillar 3: Expo Out Easing & Zero-Layout-Shift Timing */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 160ms;
+  --dur-ui: 240ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: oklch(0.2 0.02 85);
-    --fg: oklch(0.95 0.015 85);
-    --muted: oklch(0.72 0.02 85);
+    --surface-0: oklch(0.16 0.014 250);
+    --surface-1: oklch(0.195 0.015 250);
+    --surface-2: oklch(0.235 0.016 250);
+    --surface-3: oklch(0.275 0.018 250);
+    --bg: var(--surface-0);
+    --fg: oklch(0.95 0.01 250);
+    --muted: oklch(0.7 0.015 250);
+    --border-hairline: oklch(0.98 0.005 250 / 0.08);
+    --border-hairline-strong: oklch(0.98 0.005 250 / 0.16);
+    --inner-bevel: inset 0 1px 0 oklch(1 0 0 / 0.09);
   }
 }
 
 html { color: var(--fg); background: var(--bg); font-family: var(--font-sans); }
-h1, h2, h3 { font-family: var(--font-display); }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.trim-cap { text-box-trim: trim-both; text-box-edge: cap alphabetic; }
+
+/* Pillar 1: Golden Section (61.8/38.2) & Phi Grid (38.2/23.6/38.2) */
+.layout-golden { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--space-10); }
+.layout-phi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.618fr) minmax(0, 1fr); gap: var(--space-6); }
+.frame-golden { aspect-ratio: 1.618 / 1; }
+.frame-16-10 { aspect-ratio: 16 / 10; }
+
+/* Pillar 3 & 4: Hairline Surface + Concentric Shell + Zero-Shift Hover */
+.surface-panel {
+  --panel-pad: var(--space-4);
+  --inner-r: var(--radius-8);
+  padding: var(--panel-pad);
+  background: var(--surface-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: calc(var(--inner-r) + var(--panel-pad));
+  box-shadow: var(--inner-bevel);
+  transition: background-color var(--dur-micro) var(--ease-expo-out), border-color var(--dur-micro) var(--ease-expo-out);
+}
+.surface-panel:hover { background: var(--surface-2); border-color: var(--border-hairline-strong); }
+.surface-panel > .surface-inner { border-radius: var(--inner-r); }
+
+@media (max-width: 768px) {
+  .layout-golden, .layout-phi { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

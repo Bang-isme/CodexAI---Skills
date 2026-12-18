@@ -1,9 +1,21 @@
 {
-  "description": "CodexAI readiness preflight for Claude Code sessions.",
+  "description": "CodexAI routing rule for Claude Code, including after compaction.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume",
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/skills/codex-runtime-hook/scripts/runtime_hook.py\" --project-root \"${CLAUDE_PROJECT_DIR}\" --format prompt",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": ".*",
         "hooks": [
           {
             "type": "command",

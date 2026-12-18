@@ -1,5 +1,18 @@
 {
   "name": "codexai-agentic-workflow",
-  "version": "18.2.0",
-  "description": "Native package candidate: spec-first CodexAI workflow, design roles, and quality gates for Antigravity IDE and CLI."
+  "displayName": "CodexAI Agentic Workflow",
+  "version": "19.0.0",
+  "description": "Spec-first workflows, four-pillar frontend craft, project memory, and evidence gates for Antigravity.",
+  "author": {
+    "name": "Bang Isme"
+  },
+  "homepage": "https://github.com/Bang-isme/CodexAI---Skills",
+  "repository": "https://github.com/Bang-isme/CodexAI---Skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "suggestedPrompts": [
+    "Design and implement a page with golden-ratio layout, harmonic type, and hairline surfaces.",
+    "Turn this product idea into a locked spec, a short plan, and a verified implementation.",
+    "Audit this session for missed skills, repeated work, and missing evidence."
+  ]
 }

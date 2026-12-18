@@ -1,5 +1,6 @@
 ---
 name: deploy
+description: Use for shipping, pre-release checks, rollback readiness, or deployment hardening.
 trigger: $deploy
 loads: [codex-workflow-autopilot, codex-execution-quality-gate, codex-git-autopilot]
 ---

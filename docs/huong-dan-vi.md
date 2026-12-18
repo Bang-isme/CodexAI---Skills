@@ -1,6 +1,6 @@
 # Hướng Dẫn Sử Dụng CodexAI Skill Pack
 
-> Phiên bản: `18.2.0` | Cập nhật: 2026-10-23
+> Phiên bản: `19.0.0` | Cập nhật: 2026-12-18
 
 ## 1. Giới Thiệu
 
@@ -14,6 +14,8 @@ Bộ Skill Plugin này được thiết kế **Độc quyền 100% (100% Native 
 
 ### Điểm mới nổi bật trong kiến trúc hiện tại
 
+- **Quy tắc 1% (không cần gõ `/`):** Bridge luôn bật trên Codex, Claude Code, Cursor và Antigravity bắt agent nạp skill nhỏ nhất đúng việc trước khi sửa file. Câu hỏi định nghĩa, đổi đơn vị, một lệnh shell, hoặc lời chào thì không nạp skill. Antigravity dùng `rules/AGENTS.md`.
+- **Bốn trụ craft cho UI:** lưới tỉ lệ vàng và spacing Fibonacci bội 8, thang chữ `clamp()`, viền hairline với easing Expo Out, bo góc đồng tâm. `$diagnose` rà phiên làm việc khi skill bị bỏ qua hoặc làm lặp.
 - **Lệnh `/codex-frontend` (`$codex-frontend` / `$design` / `$ux`):** Khóa chặt **7-Point Frontend Design Blueprint**, Toán học Bố cục Bất đối xứng (`7:5`, `8:4`, Split Workbench), Bảng màu cảm thụ thị giác **OKLCH**, Ma trận **6 Trạng thái Tương tác**, và **Bộ lọc Chống 12 Mẫu AI UI/UX Slop & Gimmick** trước khi viết code.
 - **Kiến trúc Memory 4 Tầng Hợp nhất (4-Tier Unified Project Memory):** Phân định rõ thứ tự đọc (`Tier 1 State -> Tier 2 Genome/Index -> Tier 3 Normative Specs/DESIGN.md/ADRs -> Tier 4 Role Docs`) và quy tắc phân xử xung đột (SSOT Precedence) để dự án dài hơi không bao giờ bị trôi ngữ cảnh.
 - **Hợp đồng Tích hợp Hệ thống (`SILC-###`) trong `$spec` & `$prototype`:** Khóa chặt hợp đồng giao tiếp giữa FE ↔ BE (DTO, RFC 9457 Error Envelope `fieldErrors`) và BE ↔ DB/Infra (Expand-and-Contract Migration, Idempotency Key, Transactional Outbox) trước khi code.

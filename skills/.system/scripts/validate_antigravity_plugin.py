@@ -99,7 +99,60 @@ def validate_package(package_dir: Path) -> dict[str, Any]:
             rule_issues.append(f"{path.name}:{size}")
     add(checks, "rule_size", "pass" if not rule_issues else "fail", "rules under 12000 chars" if not rule_issues else ", ".join(rule_issues))
 
+    rules_dir = package_dir / "rules"
+    trigger_issues: list[str] = []
+    if not (rules_dir / "AGENTS.md").is_file():
+        trigger_issues.append("rules/AGENTS.md missing")
+    for path in sorted(rules_dir.glob("*.md")) if rules_dir.is_dir() else []:
+        if path.name in {"AGENTS.md", "GEMINI.md"}:
+            continue
+        data = parse_frontmatter(path.read_text(encoding="utf-8"))
+        if data.get("trigger") not in {"always_on", "model_decision", "glob", "manual"}:
+            trigger_issues.append(f"{path.name}:missing-trigger")
+    add(
+        checks,
+        "rule_trigger",
+        "pass" if not trigger_issues else "fail",
+        "AGENTS.md present and other rules declare a trigger" if not trigger_issues else ", ".join(trigger_issues),
+    )
+
+    def _collect_events(node: Any, found: dict[str, list]) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in found and isinstance(value, list):
+                    found[key].extend(value)
+                else:
+                    _collect_events(value, found)
+        elif isinstance(node, list):
+            for item in node:
+                _collect_events(item, found)
+
     hooks_path = package_dir / "hooks.json"
+    hook_issues: list[str] = []
+    if hooks_path.exists():
+        try:
+            hook_payload = json.loads(hooks_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            hook_payload = {}
+        found: dict[str, list] = {"SessionStart": [], "PreToolUse": []}
+        _collect_events(hook_payload, found)
+        if not found["SessionStart"]:
+            hook_issues.append("SessionStart missing")
+        if not found["PreToolUse"]:
+            hook_issues.append("PreToolUse missing")
+        for entry in found["PreToolUse"]:
+            nested = entry.get("hooks") if isinstance(entry, dict) else None
+            if not isinstance(nested, list) or not nested:
+                hook_issues.append("PreToolUse entry has no hooks list")
+            elif not isinstance(nested[0].get("command"), str):
+                hook_issues.append("PreToolUse command must be a string")
+    add(
+        checks,
+        "hook_contract",
+        "pass" if not hook_issues else "fail",
+        "SessionStart and PreToolUse match the host contract" if not hook_issues else ", ".join(hook_issues),
+    )
+
     add(checks, "hooks_json", "pass" if hooks_path.exists() else "fail", str(hooks_path))
     status_path = package_dir / "NATIVE_STATUS.txt"
     native_ok = status_path.exists() and "native package candidate" in status_path.read_text(encoding="utf-8")

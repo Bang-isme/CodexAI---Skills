@@ -164,8 +164,8 @@ def check_hooks(root: Path, checks: list[dict[str, Any]]) -> None:
         if not isinstance(group, dict):
             failures.append("SessionStart entries must be objects")
             continue
-        if group.get("matcher") != "startup|resume":
-            failures.append("SessionStart matcher must be startup|resume")
+        if group.get("matcher") != "startup|resume|clear|compact":
+            failures.append("SessionStart matcher must be startup|resume|clear|compact")
         for hook in group.get("hooks", []):
             if not isinstance(hook, dict):
                 failures.append("hook entries must be objects")

@@ -74,7 +74,9 @@
     {"alias": "$finish", "command": "$codex-branch-finisher", "skill": "codex-branch-finisher"},
     {"alias": "$finish-branch", "command": "$codex-branch-finisher", "skill": "codex-branch-finisher"},
     {"alias": "$verify", "command": "$codex-verification-discipline", "skill": "codex-verification-discipline"},
-    {"alias": "$evidence", "command": "$codex-verification-discipline", "skill": "codex-verification-discipline"}
+    {"alias": "$evidence", "command": "$codex-verification-discipline", "skill": "codex-verification-discipline"},
+    {"alias": "$diagnose", "command": "$codex-session-diagnostics", "skill": "codex-session-diagnostics"},
+    {"alias": "$session-audit", "command": "$codex-session-diagnostics", "skill": "codex-session-diagnostics"}
   ],
   "workflows": [
     {"alias": "$plan", "file": ".workflows/plan.md", "equivalent": "$codex-plan-writer + BMAD Phase 1-2"},

@@ -1,5 +1,6 @@
 ---
 name: fix
+description: Use for bug reports, flaky failures, broken behavior, and root-cause fixes. Alias of debug.
 trigger: $fix
 loads: [codex-workflow-autopilot, codex-systematic-debugging, codex-test-driven-development, codex-execution-quality-gate]
 ---

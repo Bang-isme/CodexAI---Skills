@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [19.0.0] - 2026-12-18
+
+### Added
+- Automatic routing without a slash command: the 1% Rule lives in the always-on bridge for Codex, Claude Code, Cursor, and Antigravity. Antigravity now ships `rules/AGENTS.md`, and other rule files declare `trigger: always_on`.
+- `codex-session-diagnostics` (`$diagnose`) audits a finished session for missed skills, repeated work, plan drift, and missing evidence, with secrets removed.
+- Four frontend craft pillars: golden-ratio and 8pt Fibonacci grids, harmonic `clamp()` type, hairline borders with Expo-Out motion, and concentric radii with optical alignment. Starter tokens in `design-system.css` match those pillars.
+
+### Changed
+- Skill descriptions for debugging and UI work use the words people actually type (flaky, phone, faint text, focus, accessibility) instead of pack jargon.
+- Antigravity workflow skills take their description from the workflow trigger, so they are no longer a single word.
+- Claude `SessionStart` also runs after `clear` and `compact`, and on `SubagentStart`.
+- Antigravity `PreToolUse` returns `decision` and reads `toolCall`. `SessionStart` injects the routing rule.
+
 ## [18.2.0] - 2026-10-23
 
 ### Added

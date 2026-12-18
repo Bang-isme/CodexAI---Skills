@@ -45,6 +45,28 @@ def target_path(repo_root: Path, host: str) -> Path:
     return repo_root / render_core_rules.relative_path_for(host)
 
 
+def companion_documents(host: str) -> list[tuple[str, str]]:
+    if host != "antigravity":
+        return []
+    rendered = render_core_rules.render_antigravity_agents_md()
+    if not rendered.endswith("\n"):
+        rendered += "\n"
+    return [("antigravity/rules/AGENTS.md", rendered)]
+
+
+def sync_companions(repo_root: Path, host: str, dry_run: bool) -> bool:
+    changed = False
+    for relative, rendered in companion_documents(host):
+        path = repo_root / relative
+        existing = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+        if existing != rendered:
+            changed = True
+            if not dry_run:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(rendered, encoding="utf-8", newline="\n")
+    return changed
+
+
 def build_host_payload(repo_root: Path, host: str, mode: str, dry_run: bool) -> dict[str, Any]:
     path = target_path(repo_root, host)
     rendered = render_core_rules.render_host_document(host)
@@ -58,6 +80,10 @@ def build_host_payload(repo_root: Path, host: str, mode: str, dry_run: bool) -> 
     if not dry_run and changed:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
+    companion_changed = sync_companions(repo_root, host, dry_run)
+    changed = changed or companion_changed
+    if companion_changed and action == "unchanged":
+        action = "updated"
     return {
         "status": "dry_run" if dry_run else ("unchanged" if not changed else action),
         "path": str(path),
@@ -116,6 +142,11 @@ def check_payload(repo_root: Path, target: str = "all") -> dict[str, Any]:
         else:
             merged, _action = merge_content(existing, rendered)
             state = "in_sync" if merged == existing else "drift"
+        for relative, rendered_companion in companion_documents(host):
+            companion = repo_root / relative
+            current = companion.read_text(encoding="utf-8", errors="replace") if companion.exists() else ""
+            if current != rendered_companion:
+                state = "missing" if not companion.exists() and state == "in_sync" else "drift"
         results.append({"host": host, "path": str(path), "state": state})
     drifted = [item for item in results if item["state"] != "in_sync"]
     return {

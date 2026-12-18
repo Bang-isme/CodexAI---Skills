@@ -1,5 +1,6 @@
 ---
 name: refactor
+description: Use when restructuring code without changing behavior.
 trigger: $refactor
 loads: [codex-intent-context-analyzer, codex-workflow-autopilot, codex-execution-quality-gate, codex-project-memory]
 ---

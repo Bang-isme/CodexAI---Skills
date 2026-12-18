@@ -1,0 +1,4 @@
+interface:
+  display_name: "Session Diagnostics"
+  short_description: "Audit completed agent sessions for skill misses, plan drift, repeated work, and verification gaps."
+  default_prompt: "Use $codex-session-diagnostics to audit this session across all 7 evidence dimensions with redacted path:line findings."

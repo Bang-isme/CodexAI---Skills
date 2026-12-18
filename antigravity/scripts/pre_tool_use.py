@@ -19,13 +19,18 @@ WRITE_TOOLS = {
 
 
 def allow(note: str, extra: dict | None = None) -> dict:
-    payload = {"permission": "allow", "continue": True, "note": note}
+    payload = {"decision": "allow", "permission": "allow", "continue": True, "note": note}
     if extra:
         payload.update(extra)
     return payload
 
 
 def tool_name(payload: dict) -> str:
+    call = payload.get("toolCall")
+    if isinstance(call, dict):
+        name = call.get("name")
+        if isinstance(name, str) and name:
+            return name
     for key in ("toolName", "tool_name", "name", "tool"):
         value = payload.get(key)
         if isinstance(value, str) and value:
@@ -34,6 +39,13 @@ def tool_name(payload: dict) -> str:
 
 
 def target_path(payload: dict) -> str:
+    call = payload.get("toolCall")
+    if isinstance(call, dict):
+        args = call.get("args") if isinstance(call.get("args"), dict) else {}
+        for key in ("TargetFile", "targetFile", "path", "file_path", "filePath"):
+            value = args.get(key)
+            if isinstance(value, str):
+                return value
     tool_input = payload.get("toolInput") or payload.get("tool_input") or payload.get("input") or {}
     if not isinstance(tool_input, dict):
         return ""

@@ -131,10 +131,40 @@ def transform_agent_markdown(text: str, name: str) -> str:
     return header + body.lstrip("\n") + policy
 
 
+def _trigger_sentence(body: str) -> str:
+    capture = False
+    chunks: list[str] = []
+    for line in body.splitlines():
+        if line.strip() == "## Trigger":
+            capture = True
+            continue
+        if not capture:
+            continue
+        if line.startswith("## "):
+            break
+        text = line.strip()
+        if not text:
+            if chunks:
+                break
+            continue
+        chunks.append(text)
+        if text.endswith("."):
+            break
+    sentence = " ".join(chunks).strip()
+    if not sentence:
+        return ""
+    if not sentence.lower().startswith("use "):
+        sentence = "Use " + sentence[0].lower() + sentence[1:]
+    return sentence[:220]
+
+
 def workflow_to_skill(text: str, skill_name: str) -> str:
     block, body = split_frontmatter(text)
     data = parse_simple_frontmatter(block)
-    description = str(data.get("description") or data.get("name") or skill_name)
+    description = str(data.get("description") or "").strip()
+    bare_name = str(data.get("name") or skill_name).strip()
+    if not description or description == bare_name or description == skill_name:
+        description = _trigger_sentence(body) or bare_name
     loads = str(data.get("loads") or "").strip()
     trigger = str(data.get("trigger") or "")
     orchestration = ""
@@ -247,17 +277,23 @@ def build_package(plugin_root: Path, output: Path, apply: bool) -> dict[str, Any
     agents = emit_agents(skills_root, output / "agents", apply)
     workflows = emit_workflow_skills(skills_root, output / "skills", apply)
     plugin_src = read_text(template_root / "plugin.json")
-    rules_src = read_text(template_root / "rules" / "codexai-core.md")
+    agents_rule = template_root / "rules" / "AGENTS.md"
+    rules_src = read_text(agents_rule) if agents_rule.is_file() else read_text(template_root / "rules" / "codexai-core.md")
     hooks_src = read_text(template_root / "hooks.json")
     hook_script = read_text(template_root / "scripts" / "pre_tool_use.py")
+    session_script = read_text(template_root / "scripts" / "session_start.py")
     if apply:
         output.mkdir(parents=True, exist_ok=True)
         (output / "plugin.json").write_text(plugin_src if plugin_src.endswith("\n") else plugin_src + "\n", encoding="utf-8")
         (output / "rules").mkdir(parents=True, exist_ok=True)
-        (output / "rules" / "codexai-core.md").write_text(rules_src, encoding="utf-8", newline="\n")
+        (output / "rules" / "AGENTS.md").write_text(rules_src, encoding="utf-8", newline="\n")
+        stale_rule = output / "rules" / "codexai-core.md"
+        if stale_rule.exists():
+            stale_rule.unlink()
         (output / "hooks.json").write_text(hooks_src if hooks_src.endswith("\n") else hooks_src + "\n", encoding="utf-8")
         (output / "scripts").mkdir(parents=True, exist_ok=True)
         (output / "scripts" / "pre_tool_use.py").write_text(hook_script, encoding="utf-8", newline="\n")
+        (output / "scripts" / "session_start.py").write_text(session_script, encoding="utf-8", newline="\n")
         (output / "NATIVE_STATUS.txt").write_text(
             "native package candidate\nLive IDE+CLI smoke is required before claiming fully native.\n",
             encoding="utf-8",

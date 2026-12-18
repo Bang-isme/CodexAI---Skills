@@ -1,5 +1,6 @@
 ---
 name: debug
+description: Use for bug reports, flaky or intermittent failures, broken behavior, and root-cause investigation before editing.
 trigger: $debug
 loads: [codex-workflow-autopilot, codex-systematic-debugging, codex-test-driven-development, codex-execution-quality-gate]
 ---

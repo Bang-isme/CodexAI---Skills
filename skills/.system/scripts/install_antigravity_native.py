@@ -67,18 +67,39 @@ def copy_tree(source: Path, dest: Path, apply: bool) -> list[str]:
     return copied
 
 
+def _absolute_command(dest: Path, command: str) -> str:
+    scripts = dest / "scripts"
+    if not scripts.is_dir():
+        return command
+    python = sys.executable
+    for script in scripts.glob("*.py"):
+        if script.name in command:
+            return f"\"{python}\" \"{script}\""
+    return command
+
+
+def _rewrite_commands(node: Any, dest: Path) -> None:
+    if isinstance(node, dict):
+        command = node.get("command")
+        if isinstance(command, str):
+            node["command"] = _absolute_command(dest, command)
+        elif isinstance(command, list) and command:
+            script_name = Path(str(command[-1])).name
+            node["command"] = _absolute_command(dest, script_name)
+        for value in node.values():
+            _rewrite_commands(value, dest)
+    elif isinstance(node, list):
+        for item in node:
+            _rewrite_commands(item, dest)
+
+
 def resolve_hooks(dest: Path, apply: bool) -> dict[str, Any]:
     hooks_path = dest / "hooks.json"
     script_path = dest / "scripts" / "pre_tool_use.py"
     python = sys.executable
     payload = json.loads(hooks_path.read_text(encoding="utf-8")) if hooks_path.exists() else {"hooks": {}}
-    command = [python, str(script_path)]
-    for hook_name, entries in list((payload.get("hooks") or {}).items()):
-        if not isinstance(entries, list):
-            continue
-        for entry in entries:
-            if isinstance(entry, dict) and "command" in entry:
-                entry["command"] = command
+    _rewrite_commands(payload, dest)
+    command = f"\"{python}\" \"{script_path}\""
     if apply and hooks_path.exists():
         hooks_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {"hooks_path": str(hooks_path), "command": command, "python": python}

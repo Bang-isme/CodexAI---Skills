@@ -1,5 +1,6 @@
 ---
 name: plan
+description: Use when the user wants a scoped plan, task breakdown, or build plan before coding.
 trigger: $plan
 loads: [codex-intent-context-analyzer, codex-plan-writer, codex-workflow-autopilot, codex-reasoning-rigor]
 ---

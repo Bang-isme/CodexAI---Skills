@@ -570,8 +570,9 @@ def render_prompt(report: dict[str, Any]) -> str:
     skills = report.get("suggested_skills") or suggested_skills(report.get("detected_domains") or [])
     skill_hint = ", ".join(f"`{name}`" for name in skills[:4])
     lines = [
-        f"Load skill `codex-master-instructions` now; then route via `{alias}`.",
-        f"Suggested skills: {skill_hint}.",
+        "1% Rule: if a skill might apply, load the smallest matching SKILL.md before editing. Do not wait for a slash command.",
+        "Skip skills for definitions, unit conversions, one-line commands, greetings, and questions that do not change the project.",
+        f"Candidate skills, load only the smallest match: {skill_hint}. Workflow hint: `{alias}`.",
         f"Project readiness: {report.get('overall', 'unknown')}.",
         f"Detected domains: {', '.join(report.get('detected_domains', [])) or 'none'}.",
         f"Suggested agent: {report.get('suggested_agent') or 'none'}.",

@@ -1,5 +1,6 @@
 ---
 name: review
+description: Use for a code review, audit, risk check, or release-readiness inspection.
 trigger: $review
 loads: [codex-workflow-autopilot, codex-execution-quality-gate, codex-reasoning-rigor]
 ---

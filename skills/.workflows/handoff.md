@@ -1,5 +1,6 @@
 ---
 name: handoff
+description: Use when ending a session or packaging project state for the next person or agent.
 trigger: $handoff
 loads: [codex-project-memory, codex-workflow-autopilot, codex-execution-quality-gate]
 ---
