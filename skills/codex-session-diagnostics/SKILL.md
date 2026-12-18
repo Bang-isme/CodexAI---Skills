@@ -2,7 +2,7 @@
 name: codex-session-diagnostics
 description: Use when auditing a completed agent session for missed skills, plan drift, repeated work, request conflicts, or verification gaps with redacted path:line evidence.
 load_priority: on-demand
-version: "19.1.0"
+version: "19.1.1"
 ---
 
 ## TL;DR

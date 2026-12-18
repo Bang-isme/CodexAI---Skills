@@ -2,7 +2,7 @@
 name: codex-visual-quality-gate
 description: Use when a page looks rough on a phone, text is faint, keyboard focus is missing, or a UI change needs an accessibility check.
 load_priority: on-demand
-version: "19.1.0"
+version: "19.1.1"
 ---
 
 ## TL;DR

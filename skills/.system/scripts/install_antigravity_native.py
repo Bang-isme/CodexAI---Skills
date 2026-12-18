@@ -139,6 +139,11 @@ def install(source: Path, targets: list[Path], apply: bool, uninstall: bool) -> 
             results.append({"target": str(target), "action": "uninstall", "existed": existed, "applied": apply})
             continue
         copied = copy_tree(source, target, apply=apply) if source.exists() else []
+        stale_rule = target / "rules" / "codexai-core.md"
+        removed_stale_rule = False
+        if apply and (source / "rules" / "AGENTS.md").is_file() and stale_rule.is_file():
+            stale_rule.unlink()
+            removed_stale_rule = True
         hooks = {"command": [sys.executable, str(target / "scripts" / "pre_tool_use.py")]}
         if apply and (target / "hooks.json").exists():
             hooks = resolve_hooks(target, apply=True)
@@ -148,6 +153,7 @@ def install(source: Path, targets: list[Path], apply: bool, uninstall: bool) -> 
                 "action": "install",
                 "files": len(copied),
                 "hooks": hooks,
+                "removed_stale_rule": removed_stale_rule,
                 "applied": apply,
                 "source_exists": source.exists(),
             }

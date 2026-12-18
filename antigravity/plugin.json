@@ -1,7 +1,7 @@
 {
   "name": "codexai-agentic-workflow",
   "displayName": "CodexAI Agentic Workflow",
-  "version": "19.1.0",
+  "version": "19.1.1",
   "description": "Spec-first workflows, four-pillar frontend craft, project memory, and evidence gates for Antigravity.",
   "author": {
     "name": "Bang Isme"

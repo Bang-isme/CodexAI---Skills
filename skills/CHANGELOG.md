@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [19.1.1] - 2026-12-19
+
+### Fixed
+- **Antigravity Native Auto-Activation (`antigravity/hooks.json`, `antigravity/scripts/pre_invocation.py`):** Added a deterministic, deduplicated `PreInvocation` auto-router hook that runs bundled `prompt_router.py` on `lastUserInput` before model planning/execution (including Plan Mode and turn 1) and injects the exact matched `SKILL.md` list (`codex-master-instructions` + matched skill), while emitting nothing on standalone questions/greetings.
+- **Antigravity 2.0 Tool Compatibility (`antigravity/hooks.json`, `antigravity/scripts/pre_tool_use.py`):** Added `write_file|edit_file` to the `PreToolUse` matcher and uppercase `Path` to `target_path()` argument lookup so UI write reminders actually fire in Antigravity 2.0.
+- **Clean Upgrade Path (`install_antigravity_native.py`, `build_antigravity_plugin.py`, `validate_antigravity_plugin.py`):** Bundle all scripts under `antigravity/scripts/*.py`, validate `PreInvocation` in `validate_antigravity_plugin.py`, and remove legacy `rules/codexai-core.md` (which lacked an always-on trigger in `18.2.0`) when installing/upgrading to `rules/AGENTS.md`.
+- **Plan-Mode / Turn-1 Guard (`render_core_rules.py` + host bridges + `session_start.py`):** Explicitly require reading `codex-master-instructions` and the matching skill's `SKILL.md` before writing a plan, exploring, or editing — including in Plan Mode and on turn 1.
+
 ## [19.1.0] - 2026-12-19
 
 ### Added

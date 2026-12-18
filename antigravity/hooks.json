@@ -8,10 +8,19 @@
       }
     ]
   },
+  "codexai-router": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python ./scripts/pre_invocation.py",
+        "timeout": 10
+      }
+    ]
+  },
   "codexai-ui-write": {
     "PreToolUse": [
       {
-        "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "type": "command",

@@ -1,6 +1,6 @@
 # Hướng Dẫn Sử Dụng CodexAI Skill Pack
 
-> Phiên bản: `19.1.0` | Cập nhật: 2026-12-19
+> Phiên bản: `19.1.1` | Cập nhật: 2026-12-19
 
 ## 1. Giới Thiệu
 

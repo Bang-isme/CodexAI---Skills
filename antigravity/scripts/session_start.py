@@ -7,10 +7,11 @@ import sys
 
 
 MESSAGE = (
-    "CodexAI 1% Rule: if a skill might apply, read its SKILL.md before exploring or editing. "
-    "Do not wait for a slash command. Process skills first, implementation second, verification last. "
+    "CodexAI 1% Rule: even in Plan Mode and on turn 1, if a skill might apply, read codex-master-instructions/SKILL.md "
+    "and the matching skill's SKILL.md BEFORE writing a plan, exploring, or editing. Do not wait for a slash command. "
+    "Process skills first, implementation second, verification last. "
     "Skip skills for definitions, conversions, one-line commands, greetings, and questions that do not change the project. "
-    "UI work uses the matching craft pillar. Bugs get root-cause debugging before a fix. "
+    "UI work uses the matching craft pillar and mobile/desktop proportions. Bugs get root-cause debugging before a fix. "
     "Do not claim done without fresh command output."
 )
 

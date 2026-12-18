@@ -2,7 +2,7 @@
 name: codex-frontend-implementation
 description: Use when implementing a web UI in React, Next.js, Tailwind, CSS, or GSAP, including landing, pricing, and checkout pages.
 load_priority: on-demand
-version: "19.1.0"
+version: "19.1.1"
 ---
 
 ## TL;DR

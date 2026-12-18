@@ -42,14 +42,14 @@ def target_path(payload: dict) -> str:
     call = payload.get("toolCall")
     if isinstance(call, dict):
         args = call.get("args") if isinstance(call.get("args"), dict) else {}
-        for key in ("TargetFile", "targetFile", "path", "file_path", "filePath"):
+        for key in ("Path", "TargetFile", "targetFile", "path", "file_path", "filePath"):
             value = args.get(key)
             if isinstance(value, str):
                 return value
     tool_input = payload.get("toolInput") or payload.get("tool_input") or payload.get("input") or {}
     if not isinstance(tool_input, dict):
         return ""
-    for key in ("path", "file_path", "filePath", "target"):
+    for key in ("Path", "path", "file_path", "filePath", "target"):
         value = tool_input.get(key)
         if isinstance(value, str):
             return value

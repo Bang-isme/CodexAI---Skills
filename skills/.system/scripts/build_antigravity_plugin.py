@@ -300,8 +300,9 @@ def build_package(plugin_root: Path, output: Path, apply: bool) -> dict[str, Any
     agents_rule = template_root / "rules" / "AGENTS.md"
     rules_src = read_text(agents_rule) if agents_rule.is_file() else read_text(template_root / "rules" / "codexai-core.md")
     hooks_src = read_text(template_root / "hooks.json")
-    hook_script = read_text(template_root / "scripts" / "pre_tool_use.py")
-    session_script = read_text(template_root / "scripts" / "session_start.py")
+    scripts_dir = template_root / "scripts"
+    script_files = sorted(scripts_dir.glob("*.py")) if scripts_dir.is_dir() else []
+    script_contents = [(path.name, read_text(path)) for path in script_files]
     if apply:
         output.mkdir(parents=True, exist_ok=True)
         (output / "plugin.json").write_text(plugin_src if plugin_src.endswith("\n") else plugin_src + "\n", encoding="utf-8")
@@ -312,8 +313,8 @@ def build_package(plugin_root: Path, output: Path, apply: bool) -> dict[str, Any
             stale_rule.unlink()
         (output / "hooks.json").write_text(hooks_src if hooks_src.endswith("\n") else hooks_src + "\n", encoding="utf-8")
         (output / "scripts").mkdir(parents=True, exist_ok=True)
-        (output / "scripts" / "pre_tool_use.py").write_text(hook_script, encoding="utf-8", newline="\n")
-        (output / "scripts" / "session_start.py").write_text(session_script, encoding="utf-8", newline="\n")
+        for name, content in script_contents:
+            (output / "scripts" / name).write_text(content, encoding="utf-8", newline="\n")
         (output / "NATIVE_STATUS.txt").write_text(
             "native package candidate\nLive IDE+CLI smoke is required before claiming fully native.\n",
             encoding="utf-8",

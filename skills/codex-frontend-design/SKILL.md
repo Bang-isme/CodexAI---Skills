@@ -2,7 +2,7 @@
 name: codex-frontend-design
 description: Use when building, redesigning, or cleaning a web UI such as landing, pricing, checkout, phone layout, faint text, focus, or accessibility.
 load_priority: on-demand
-version: "19.1.0"
+version: "19.1.1"
 ---
 
 ## TL;DR

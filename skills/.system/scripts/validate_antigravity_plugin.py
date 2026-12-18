@@ -160,10 +160,12 @@ def validate_package(package_dir: Path) -> dict[str, Any]:
             hook_payload = json.loads(hooks_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             hook_payload = {}
-        found: dict[str, list] = {"SessionStart": [], "PreToolUse": []}
+        found: dict[str, list] = {"SessionStart": [], "PreInvocation": [], "PreToolUse": []}
         _collect_events(hook_payload, found)
         if not found["SessionStart"]:
             hook_issues.append("SessionStart missing")
+        if not found["PreInvocation"]:
+            hook_issues.append("PreInvocation missing")
         if not found["PreToolUse"]:
             hook_issues.append("PreToolUse missing")
         for entry in found["PreToolUse"]:
@@ -176,7 +178,7 @@ def validate_package(package_dir: Path) -> dict[str, Any]:
         checks,
         "hook_contract",
         "pass" if not hook_issues else "fail",
-        "SessionStart and PreToolUse match the host contract" if not hook_issues else ", ".join(hook_issues),
+        "SessionStart, PreInvocation, and PreToolUse match the host contract" if not hook_issues else ", ".join(hook_issues),
     )
 
     add(checks, "hooks_json", "pass" if hooks_path.exists() else "fail", str(hooks_path))
