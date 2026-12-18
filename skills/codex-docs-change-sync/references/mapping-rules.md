@@ -16,10 +16,17 @@
    - changed file stem tokens
 2. Add matching docs as medium-confidence candidates.
 
-## Always-Include Rules
+## Include only when the doc can be stale
 
-1. Include `README.md` when public API files change.
-2. Include `CHANGELOG.md` when it exists and there are code changes.
+1. Include `README.md` when a public API, install step, or user-facing command changed.
+2. Include `CHANGELOG.md` when the user asked for a release note, or when you are already documenting a user-visible behavior change. A test-only or comment-only diff is not a changelog candidate.
+3. Skip a doc that does not mention the changed behavior.
+
+## Skip
+
+- `tests/**`, `*.test.*`, or `*.spec.*` with no production change → `no-doc-update`
+- Formatter, lockfile, or comment-only diffs → `no-doc-update`
+- Example: `src/billing/refunds.ts` changes the window from 14 days to 30. `docs/billing.md` is high if it still says "14-day refund". `README.md` is skip when it never states the window. Do not edit either file until the user asks.
 
 ## Notes
 

@@ -4,7 +4,7 @@
 
 > A 100% proprietary, production-grade AI agent engineering system with native host integrations for **Codex**, **Claude Code**, **Cursor**, and **Antigravity**: 7-Stage SDLC + SILC closed-loop workflows, 4-Tier Unified Project Memory, `/codex-frontend` anti-slop UI/UX engineering, 6-Rung Precision Mode, 10 Specialist Agent Playbooks, and deterministic verification gates.
 
-[![Version](https://img.shields.io/badge/version-19.0.0-blue)](skills/VERSION) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-19.1.0-blue)](skills/VERSION) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
@@ -81,11 +81,12 @@ When creating or redesigning a web page, component, dashboard, landing page, or 
    - **Prototype Path** (multi-route flow): Writes `.codex/design/surfaces/<slug>.md` (with the 6-State Matrix mapped to `SILC-001` status/error codes) and `.codex/design/direction.md`.
    - **Studio Path** (`$direction` or explicit alternatives): Presents 3 structurally distinct directions, then locks the chosen contract in `DESIGN.md`.
 2. **Spatial, Typographic, Color & Motion Discipline:**
-   - **Layout Mathematics:** Uses purposeful asymmetric grids (`7:5`, `8:4`, `260px + minmax(0, 1fr)` workbench) with `min-width: 0` overflow protection across `320px–2560px`.
-   - **Perceptual OKLCH & Tabular Rhythm:** Uses tinted OKLCH neutral surfaces (`--surface-canvas`, `--surface-1`, `--surface-2`), `|ΔL| >= 0.65` body contrast, and `font-variant-numeric: tabular-nums` on all numbers/prices/metrics.
-   - **Numeric Motion & Scroll-State Math:** Enforces concrete timing bands (`120–220ms` control feedback, `180–320ms` popovers, `400–800ms` entrances), pure scroll progress `scrollY / (scrollHeight - innerHeight)`, `0.39` chapter flip threshold, `inert` on hidden chapters, and a **designed still frame** for `prefers-reduced-motion`.
+   - **Mobile + Desktop Golden Proportions (`φ = 1.618`):** Applies asymmetric X-axis splits (`61.8% / 38.2%`, `7:5`, `8:4`, `260px + minmax(0, 1fr)` workbench, List-Detail) on Expanded+ desktops AND vertical Y-axis thumb ergonomics (upper `61.8%` visual anchor + lower `38.2%` one-handed thumb dock with `svh`/`env(safe-area-inset-bottom)` and `>= 44×44px` hit targets) on Compact mobile viewports, plus `@container` intrinsic adaptation across `320px–2560px`.
+   - **Expressive Design System & 5 Creative Archetypes (`expressive-design-system.md`):** Enforces the 5-Question Expressive Governing Test, 6 expressive levers (size flexibility, state-driven shape morphing, semantic color roles, dual-ratio `clamp()` + variable font `GRAD`/`opsz` axes, tonal containment, dual-channel motion), 4-level feedback escalation, RTL logical properties, and verified cross-platform truth.
+   - **Perceptual OKLCH & Tabular Rhythm:** Uses tinted OKLCH neutral surfaces (`--surface-canvas`, `--surface-1`, `--surface-2`, `--primary-container`), `|ΔL| >= 0.65` body contrast, post-overlay verification, and `font-variant-numeric: tabular-nums` on all numbers/prices/metrics.
+   - **Dual-Channel Motion & Scroll-State Math:** Separates interruptible spatial motion (`Expo-Out` or CSS `linear()` springs) from monotonic effects (`opacity`/tint with zero overshoot), enforces timing bands (`120–220ms` control feedback, `180–320ms` popovers, `400–800ms` entrances), pure scroll progress `scrollY / (scrollHeight - innerHeight)`, `0.39` chapter flip threshold, `inert` on hidden chapters, and a **designed still frame** for `prefers-reduced-motion`.
    - **12-Point Anti-Slop Rejection:** Strips out 3-equal-card Bento soup, neon purple/cyan dark-mode clichés, icon-in-a-rounded-box above every heading, gradient text on metrics, custom cursor hijacking, forced `100vh` section clipping, and fabricated metrics/logos.
-3. **Visual Quality Gate (`$visual-gate`):** Runs `visual_quality_gate.py`, `ux_audit.py`, and `accessibility_check.py` (plus Playwright responsive capture matrix when available; discloses `DEGRADED` honestly if browser capture is absent).
+3. **Visual Quality Gate (`$visual-gate`):** Runs `visual_quality_gate.py` (including `evaluate_design_review_evidence` with strict blocker override), `ux_audit.py`, and `accessibility_check.py` (plus Playwright responsive capture matrix when available; discloses `DEGRADED` honestly if browser capture is absent).
 
 ---
 

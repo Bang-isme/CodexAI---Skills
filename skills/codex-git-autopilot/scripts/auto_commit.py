@@ -67,7 +67,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--scope", default="", help="Commit scope override")
     parser.add_argument("--skip-tests", action="store_true", help="Skip test runner in pre-commit gate")
     parser.add_argument("--dry-run", action="store_true", help="Preview commit without executing")
-    parser.add_argument("--no-push", action="store_true", help="Commit only, do not push")
+    delivery = parser.add_mutually_exclusive_group()
+    delivery.add_argument("--push", action="store_true", help="Push the committed branch to origin (opt in)")
+    delivery.add_argument("--no-push", dest="push", action="store_false", help="Commit only (default)")
+    parser.set_defaults(push=False)
     parser.add_argument("--setup-gpg", action="store_true", help="Interactive GPG setup wizard")
     return parser.parse_args()
 
@@ -467,29 +470,14 @@ def collect_task_files(project_root: Path, explicit_files: List[str]) -> List[st
         fpath = Path(item)
         if not fpath.is_absolute():
             fpath = project_root / item
-        if fpath.exists():
-            try:
-                rel = fpath.resolve().relative_to(project_root.resolve())
-                valid.append(rel.as_posix())
-            except ValueError:
-                continue
+        try:
+            rel = fpath.resolve().relative_to(project_root)
+        except ValueError:
+            return []
+        if fpath.is_symlink() or not fpath.is_file() or fpath != project_root / rel:
+            return []
+        valid.append(rel.as_posix())
     return sorted(set(valid))
-
-
-def get_modified_files(project_root: Path) -> List[str]:
-    result = run_git(project_root, ["status", "--porcelain", "-uall"])
-    if result.returncode != 0:
-        return []
-
-    files: List[str] = []
-    for line in result.stdout.splitlines():
-        if len(line) < 4:
-            continue
-        fpath = line[3:].strip()
-        if " -> " in fpath:
-            fpath = fpath.split(" -> ")[-1]
-        files.append(fpath.replace("\\", "/"))
-    return sorted(set(files))
 
 
 def parse_json_from_output(stdout: str) -> Optional[Dict[str, Any]]:
@@ -524,7 +512,7 @@ def run_pre_commit_gate(project_root: Path, skip_tests: bool = False) -> Dict[st
             / "pre_commit_check.py"
         )
         if not gate_script.exists():
-            return {"passed": True, "warnings": ["pre_commit_check.py not found, skipping gate"]}
+            return {"passed": False, "blocking": ["pre_commit_check.py not found"]}
         cmd = [sys.executable, str(gate_script), "--project-root", str(project_root), "--skip-tests"]
     else:
         gate_script = (
@@ -534,7 +522,7 @@ def run_pre_commit_gate(project_root: Path, skip_tests: bool = False) -> Dict[st
             / "auto_gate.py"
         )
         if not gate_script.exists():
-            return {"passed": True, "warnings": ["auto_gate.py not found, skipping gate"]}
+            return {"passed": False, "blocking": ["auto_gate.py not found"]}
         cmd = [sys.executable, str(gate_script), "--project-root", str(project_root), "--mode", "quick"]
 
     try:
@@ -558,7 +546,7 @@ def run_pre_commit_gate(project_root: Path, skip_tests: bool = False) -> Dict[st
         if not isinstance(blocking, list):
             blocking = [str(blocking)]
         passed = payload.get("overall") == "pass" or payload.get("status") in {"pass", "warn"} or payload.get("passed") is True
-        if blocking:
+        if blocking or result.returncode != 0:
             passed = False
         return {
             "passed": passed,
@@ -568,7 +556,7 @@ def run_pre_commit_gate(project_root: Path, skip_tests: bool = False) -> Dict[st
             "mode": "quick" if not skip_tests else "pre_commit_skip_tests",
         }
 
-    return {"passed": result.returncode == 0, "warnings": ["Could not parse gate output"], "gate_command": cmd}
+    return {"passed": False, "blocking": ["Could not parse gate output"], "gate_command": cmd}
 
 
 def run_security_scan(project_root: Path) -> Dict[str, Any]:
@@ -580,7 +568,7 @@ def run_security_scan(project_root: Path) -> Dict[str, Any]:
         / "security_scan.py"
     )
     if not scan_script.exists():
-        return {"passed": True, "warnings": ["security_scan.py not found, skipping"]}
+        return {"passed": False, "critical": ["security_scan.py not found"]}
 
     try:
         result = subprocess.run(
@@ -598,8 +586,8 @@ def run_security_scan(project_root: Path) -> Dict[str, Any]:
         return {"passed": False, "critical": [f"Failed to run security scan: {exc}"]}
 
     payload = parse_json_from_output(result.stdout or "")
-    if payload is None:
-        return {"passed": result.returncode == 0}
+    if payload is None or (result.returncode and not payload.get("critical")):
+        return {"passed": False, "critical": ["No successful security scan report"]}
     return payload
 
 
@@ -667,7 +655,7 @@ def build_commit_message(
 def stage_files(project_root: Path, files: List[str]) -> Tuple[bool, str]:
     if not files:
         return False, "No files to stage"
-    result = run_git(project_root, ["add", "--"] + files)
+    result = run_git(project_root, ["--literal-pathspecs", "add", "--"] + files)
     if result.returncode != 0:
         return False, f"git add failed: {result.stderr.strip()}"
     return True, f"Staged {len(files)} file(s)"
@@ -705,6 +693,9 @@ def main() -> int:
     args = parse_args()
 
     if args.setup_gpg:
+        if args.dry_run:
+            emit({"status": "dry_run", "action": "setup-gpg"})
+            return 0
         setup_gpg_wizard()
         return 0
 
@@ -721,10 +712,20 @@ def main() -> int:
         emit({"status": "error", "message": "Not a git repository"})
         return 1
 
-    files = collect_task_files(project_root, args.files) if args.files else get_modified_files(project_root)
+    files = collect_task_files(project_root, args.files)
     if not files:
-        emit({"status": "skip", "message": "No files to commit"})
+        emit({"status": "error", "message": "Pass --files with explicit existing files inside the project"})
+        return 1
+
+    message = args.message or build_commit_message(files, msg_type=args.type or "", scope=args.scope)
+    if args.dry_run:
+        emit({"status": "dry_run", "files": files, "message": message, "gate": "not_run",
+              "would_push": args.push, "branch": get_current_branch(project_root)})
         return 0
+
+    if run_git(project_root, ["diff", "--cached", "--quiet"]).returncode != 0:
+        emit({"status": "blocked", "message": "Existing staged changes or unreadable index; nothing staged"})
+        return 1
 
     ok, stage_message = stage_files(project_root, files)
     if not ok:
@@ -733,8 +734,10 @@ def main() -> int:
 
     gate = run_pre_commit_gate(project_root, skip_tests=args.skip_tests)
     blocking = gate.get("blocking", [])
+    if not gate.get("passed") and not blocking:
+        blocking = ["Pre-commit gate did not confirm success"]
     if blocking:
-        run_git(project_root, ["reset", "HEAD", "--"] + files)
+        run_git(project_root, ["--literal-pathspecs", "reset", "--"] + files)
         emit(
             {
                 "status": "blocked",
@@ -745,10 +748,13 @@ def main() -> int:
         )
         return 1
 
-    sec = run_security_scan(project_root)
+    # The quick gate already ran the scan. Only the test-skipping path lacks it.
+    sec = run_security_scan(project_root) if args.skip_tests else {"passed": True}
     sec_critical = sec.get("critical", [])
+    if not sec.get("passed") and not sec_critical:
+        sec_critical = ["Security scan did not confirm success"]
     if isinstance(sec_critical, list) and sec_critical:
-        run_git(project_root, ["reset", "HEAD", "--"] + files)
+        run_git(project_root, ["--literal-pathspecs", "reset", "--"] + files)
         emit(
             {
                 "status": "blocked",
@@ -758,27 +764,7 @@ def main() -> int:
         )
         return 1
 
-    message = args.message or build_commit_message(
-        files,
-        msg_type=args.type or "",
-        scope=args.scope,
-    )
     gpg_ready, gpg_message = is_gpg_configured()
-
-    if args.dry_run:
-        emit(
-            {
-                "status": "dry_run",
-                "files": files,
-                "message": message,
-                "gpg": gpg_message,
-                "gate": "passed",
-                "would_push": not args.no_push,
-                "branch": get_current_branch(project_root),
-            }
-        )
-        run_git(project_root, ["reset", "HEAD", "--"] + files)
-        return 0
 
     ok, commit_status = git_commit(project_root, message, sign=gpg_ready)
     if not ok:
@@ -786,7 +772,7 @@ def main() -> int:
         return 1
 
     push_status = "skipped"
-    if not args.no_push:
+    if args.push:
         ok, push_message = git_push(project_root)
         push_status = push_message
         if not ok:

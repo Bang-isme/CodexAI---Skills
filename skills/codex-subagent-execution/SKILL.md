@@ -5,205 +5,69 @@ load_priority: on-demand
 ---
 
 ## TL;DR
-Dispatch fresh subagent per task → implementer works → spec reviewer verifies requirements → code quality reviewer verifies quality → fix loops until approved → next task. Use `$sdd` or `$dispatch` to activate.
+Dispatch a fresh subagent only for a task with its own files. Give it the task text, the owned paths, the acceptance command, and the stop conditions. You verify the diff. Two review stages are the deep path, not the toll for every task. `$sdd` and `$dispatch` activate this skill. `$review-feedback` activates the reception rules.
 
 # Subagent-Driven Execution
 
 ## Activation
 
-1. Activate on `$codex-subagent-execution`, `$sdd`, or `$dispatch`.
-2. Activate when executing an approved implementation plan with independent tasks.
-3. Activate after `codex-plan-writer` generates plan and user approves.
-4. Activate when `codex-workflow-autopilot` routes to `implement` phase with independent tasks.
-5. Activate on `$review-feedback` or when receiving code review feedback that needs technical evaluation before changes.
+Activate on `$sdd`, `$dispatch`, or `$codex-subagent-execution` when a plan has independent tasks and execution is already authorized. Activate on `$review-feedback`, "address review feedback", or "respond to code review" for the reception path below.
 
-**Announce at start:** "I'm using codex-subagent-execution to implement this plan task-by-task."
+If tasks share a file, migration, schema, or config, do not dispatch them. Run those tasks inline.
 
-## The Iron Law
+If there is no plan and the work is large, write one with `$plan` first. A small task does not need a subagent.
 
-```
-FRESH SUBAGENT PER TASK + TWO-STAGE REVIEW = HIGH QUALITY
-```
+## Default
 
-**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused. They should never inherit your session's context or history — you construct exactly what they need. This preserves your own context for coordination work.
+For each independent task:
 
-## When to Use
-
-```
-Have implementation plan?
-    |- Yes → Tasks mostly independent?
-    |   |- Yes → Use codex-subagent-execution ($sdd)
-    |   `- No (tightly coupled) → Manual execution
-    `- No → Write plan first ($plan)
-```
-
-## The Process
-
-```
-Read plan → Extract all tasks → Create checklist
-
-For each task:
-  1. Dispatch implementer subagent (agents/implementer-prompt.md)
-     |- Questions? → Answer, re-dispatch
-     `- Implements → tests → commits → self-reviews
-  2. Dispatch spec reviewer (agents/spec-reviewer-prompt.md)
-     |- Issues? → Implementer fixes → re-review
-     `- ✅ Spec compliant
-  3. Dispatch code quality reviewer (agents/code-quality-reviewer-prompt.md)
-     |- Issues? → Implementer fixes → re-review
-     `- ✅ Quality approved
-  4. Mark task complete
-
-All tasks done → Final code review → Finish ($finish or $commit)
-```
-
-## Model Selection
-
-Use the least powerful model that can handle each role to conserve cost and increase speed.
-
-| Task Type | Model Tier | Signals |
-|-----------|-----------|---------|
-| Mechanical implementation | Fast/cheap | 1-2 files, clear spec, isolated function |
-| Integration work | Standard | Multi-file coordination, pattern matching |
-| Architecture & review | Most capable | Design judgment, broad codebase understanding |
-
-## Safe Parallel Dispatch
-
-Parallel implementation subagents are allowed only when all conditions are true:
-
-1. Tasks have disjoint write scopes and no shared migration/config/schema file.
-2. Each subagent has explicit file ownership and a clear responsibility boundary.
-3. No subagent depends on another subagent's unmerged output.
-4. The coordinator reserves final integration, conflict resolution, and verification for the main session.
-5. Each branch of work still receives spec compliance review and code quality review before completion.
-
-If write scopes overlap, run tasks sequentially. Parallel speed is not worth merge conflicts or inconsistent architecture.
-
-## Handling Implementer Status
+1. Paste the task text, the owned files, the acceptance command, and what the subagent must not change. Do not tell it to open the plan and choose its own scope.
+2. Use the least capable model that can hold the task. Mechanical one-file work uses a fast model. Cross-file integration uses a standard model.
+3. Read the status it returns.
 
 | Status | Action |
-|--------|--------|
-| **DONE** | Proceed to spec compliance review |
-| **DONE_WITH_CONCERNS** | Read concerns → address if correctness/scope issue → proceed if observation |
-| **NEEDS_CONTEXT** | Provide missing context → re-dispatch |
-| **BLOCKED** | Assess: context → re-dispatch; reasoning → upgrade model; too large → split; plan wrong → escalate to human |
+| --- | --- |
+| DONE | Check the diff and run the acceptance command |
+| DONE_WITH_CONCERNS | Read the concerns. Block on correctness or scope. Continue on a note |
+| NEEDS_CONTEXT | Add the missing fact and re-dispatch |
+| BLOCKED | If the context was thin, re-dispatch with it. If the task is too big, split it. If the plan is wrong, stop and tell the user |
 
-**Never** ignore an escalation or force retry without changes.
+4. Mark the task done only after the acceptance command matches the claim. An agent report is not that evidence.
+5. Integrate in this session. Do not leave conflict resolution to the subagents.
 
-## Prompt Templates
+The implementer follows `../codex-reasoning-rigor/references/precision-ladder.md` and does not cut trust-boundary checks. Prompts live in `agents/implementer-prompt.md`.
 
-Templates in `agents/` directory:
+## Deep
 
-- `agents/implementer-prompt.md` — Dispatch implementer subagent
-- `agents/spec-reviewer-prompt.md` — Dispatch spec compliance reviewer
-- `agents/code-quality-reviewer-prompt.md` — Dispatch code quality reviewer
+Use two stages when the task implements a spec, crosses a trust boundary, changes a shared contract, or the user asked for review. Order is fixed:
 
-## Example Workflow
+1. Implementer (`agents/implementer-prompt.md`). Questions come back to you; answer and re-dispatch.
+2. Spec reviewer (`agents/spec-reviewer-prompt.md`). It must pass before quality review starts.
+3. Code-quality reviewer (`agents/code-quality-reviewer-prompt.md`).
+4. The same implementer fixes that stage's findings. Review again. Do not continue with an open finding, and do not let the implementer's self-review replace either stage.
 
-```
-You: I'm using codex-subagent-execution to implement this plan.
+Parallel implementers are allowed only when all of these hold:
 
-[Read plan file once]
-[Extract all 5 tasks with full text and context]
-[Create task checklist]
+1. Write scopes are disjoint, including migrations, config, and schema.
+2. Each brief names its files and its responsibility.
+3. No subagent needs another subagent's unmerged output.
+4. This session does the merge and the final verification.
+5. Each branch still gets the review depth you selected before it is called done.
 
-Task 1: User authentication endpoint
+Overlapping writes run one at a time. Do not start the implementation on `main` or `master` unless the user consented to that branch.
 
-[Dispatch implementer with full task text + context]
-Implementer: "Should I use JWT or session tokens?"
-You: "JWT — see existing auth middleware in src/middleware/auth.js"
-Implementer: Implemented → 5/5 tests pass → committed
+After the last task, run the acceptance commands for the whole change. Use `$gate` when the change is large or about to ship. Use `$finish` when the user asked for a branch completion choice.
 
-[Dispatch spec reviewer]
-Spec reviewer: ✅ Spec compliant — all requirements met
+Scrum story delivery can call this skill. QA maps to the spec reviewer. Add a security review as a third stage only when the diff touches auth, secrets, or a trust boundary.
 
-[Dispatch code quality reviewer]
-Code reviewer: ✅ Approved — clean implementation
+## Review feedback
 
-[Mark Task 1 complete]
+Load `references/code-review-discipline.md`. Read the note, check it against the code, then change one item at a time and test it. Do not answer with praise. Push back when the note is wrong for this repository, and say which file shows that.
 
-Task 2: Rate limiting middleware
+## Do not
 
-[Dispatch implementer]
-Implementer: Implemented → 8/8 tests pass → committed
-
-[Dispatch spec reviewer]
-Spec reviewer: ❌ Missing: per-user rate limits (spec says "per-user")
-
-[Implementer fixes]
-[Spec reviewer re-reviews]
-Spec reviewer: ✅ Compliant now
-
-[Dispatch code quality reviewer]
-Code reviewer: Important: Magic number 100 for rate limit
-[Implementer extracts RATE_LIMIT_PER_MINUTE constant]
-[Code reviewer re-reviews]
-Code reviewer: ✅ Approved
-
-[Mark Task 2 complete]
-
-... (remaining tasks)
-
-[Final code review for entire implementation]
-[Run $gate for quality verification]
-[Use $commit or $finish]
-```
-
-## Red Flags — Never Do
-
-- Start implementation on main/master branch without user consent
-- Skip reviews (spec compliance OR code quality)
-- Proceed with unfixed issues
-- Dispatch multiple implementation subagents in parallel against overlapping files, shared schemas, or shared configuration
-- Make subagent read plan file (provide full text instead)
-- Skip scene-setting context
-- Ignore subagent questions
-- Accept "close enough" on spec compliance
-- Skip review loops (reviewer found issues = fix = review again)
-- Let implementer self-review replace actual review (both needed)
-- **Start code quality review before spec compliance is ✅** (wrong order)
-- Move to next task while either review has open issues
-
-## CodexAI Integration
-
-### With Scrum Subagents
-
-When project uses `codex-scrum-subagents`:
-- Story delivery ceremony triggers subagent execution
-- QA role maps to spec reviewer
-- Security role adds security review as 3rd stage when applicable
-
-### With Quality Gate
-
-After all tasks complete:
-```bash
-# Full verification
-python codex-execution-quality-gate/scripts/auto_gate.py --mode full --project-root <repo>
-
-# Deploy readiness
-python codex-execution-quality-gate/scripts/auto_gate.py --mode deploy --project-root <repo>
-```
-
-### With Git Worktrees
-
-**Recommended:** Set up isolated workspace before starting:
-```
-$worktree → create isolated branch → $sdd → execute plan → $finish
-```
-
-## Related Skills
-
-- **`codex-plan-writer`** — Creates the plan this skill executes
-- **`codex-test-driven-development`** — Subagents follow TDD for each task
-- **`codex-git-worktrees`** — Set up isolated workspace before execution
-- **`codex-execution-quality-gate`** — Verify final implementation via `$gate`
-- **`codex-verification-discipline`** — Evidence before claims, always
-- **`codex-branch-finisher`** — After all tasks complete, use `$finish` for structured completion
-- **`codex-scrum-subagents`** — Team-level coordination overlay
-
-## Reference Files
-
-- `agents/implementer-prompt.md`: implementer subagent dispatch template
-- `agents/spec-reviewer-prompt.md`: spec compliance review template
-- `agents/code-quality-reviewer-prompt.md`: code quality review template
-- `references/code-review-discipline.md`: how to receive and evaluate code review feedback without performative agreement
+- Dispatch overlapping implementers to gain speed.
+- Skip a review stage you already invoked.
+- Accept "close enough" on a spec criterion the deep path is checking.
+- Start code-quality review while spec review still has findings.
+- Move to the next task while a selected review is open.

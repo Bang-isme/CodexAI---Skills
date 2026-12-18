@@ -1,144 +1,119 @@
 # Script Commands
 
-Canonical command paths are centralized in `skills/.system/REGISTRY.md`.
+Run `--help`, then the one command the user asked for. `<SKILLS_ROOT>` is the `skills/` directory. Quote paths. Do not run this list top to bottom.
 
-## Script Paths
+## auto_gate.py
 
-- Windows:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\<script>.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/<script>.py" --project-root <path>`
+- Quick: `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/auto_gate.py" --project-root <path> --mode quick`
+- Full: add `--mode full`
+- Deploy: add `--mode deploy`
+- Human summary on stderr: add `--human`
 
-### Environment Doctor Command
+## pre_commit_check.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\doctor.py" --skills-root "<SKILLS_ROOT>" --format json`
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\doctor.py" --format table`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/pre_commit_check.py" --project-root <path>`
 
-### Pack Health Command
+## run_gate.py
 
-- `python "<SKILLS_ROOT>\.system\scripts\check_pack_health.py" --skills-root "<SKILLS_ROOT>" --format text`
-- With global sync check:
-  `python "<SKILLS_ROOT>\.system\scripts\check_pack_health.py" --skills-root "<SKILLS_ROOT>" --global-root "<GLOBAL_SKILLS_ROOT>" --format json`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/run_gate.py" --project-root <path>`
 
-### Tech Debt Command
+Strict output for a file the user named: `--strict-output --output-file <deliverable.md>`. Downgrade with `--advisory-output`. `--skip-lint` and `--skip-test` only when the user asked to skip them.
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\tech_debt_scan.py" --project-root <path>`
+## security_scan.py
 
-### Auto Gate Command
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/security_scan.py" --project-root <path>`
 
-- Quick:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\auto_gate.py" --project-root <path> --mode quick`
-- Full:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\auto_gate.py" --project-root <path> --mode full`
-- Deploy:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\auto_gate.py" --project-root <path> --mode deploy`
-- Optional human summary:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\auto_gate.py" --project-root <path> --mode quick --human`
+## doctor.py
 
-### Pre-Commit Intelligence Command
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/doctor.py" --skills-root "<SKILLS_ROOT>" --format json`
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\pre_commit_check.py" --project-root <path>`
+This is the environment doctor. It is not the code gate.
 
-### Install Hooks Command
+## check_pack_health.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\install_hooks.py" --project-root <path>`
-- Heavier local enforcement:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\install_hooks.py" --project-root <path> --with-lint-test`
-- Preview without writing:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\install_hooks.py" --project-root <path> --dry-run`
-- Remove managed hook block:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\install_hooks.py" --project-root <path> --uninstall`
+`python "<SKILLS_ROOT>/.system/scripts/check_pack_health.py" --skills-root "<SKILLS_ROOT>" --format text`
 
-### Install CI Gate Command
+Global sync is a separate request: add `--global-root "<GLOBAL_SKILLS_ROOT>" --format json`.
 
-- GitHub Actions:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\install_ci_gate.py" --project-root <path> --ci github`
-- GitLab CI:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\install_ci_gate.py" --project-root <path> --ci gitlab`
+## install_hooks.py
 
-### Smart Test Selector Command
+Only when the user asked to install or remove hooks.
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\smart_test_selector.py" --project-root <path> --source staged`
+- Install: `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/install_hooks.py" --project-root <path>`
+- Also run `run_gate.py` in the hook: `--with-lint-test`
+- Preview: `--dry-run`
+- Remove the managed block: `--uninstall`
 
-### Improvement Suggester Command
+## install_ci_gate.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\suggest_improvements.py" --project-root <path> --source last-commit`
-- In proactive mode, run after complex tasks and present top 3 suggestions.
+Only when the user asked for CI. `--ci github` or `--ci gitlab`.
 
-### Output Guard Command
+## smart_test_selector.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\output_guard.py" --file <path/to/deliverable.md>`
-- Inline text:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\output_guard.py" --text "..." --format table`
-- Repo-aware grounding check:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\output_guard.py" --file <path/to/deliverable.md> --repo-root <project-root>`
-- Opt-in LLM judge:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\output_guard.py" --text "Deploy by running npm run build && npm run start on port 3000." --llm-judge --model gpt-4o-mini --max-tokens 500 --format json`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/smart_test_selector.py" --project-root <path> --source staged`
 
-### Editorial Review Command
+## suggest_improvements.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\editorial_review.py" --file <path/to/deliverable.md>`
-- Inline text:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\editorial_review.py" --text "Decision: ..."`
-- Repo-aware editorial pass:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\editorial_review.py" --file <path/to/deliverable.md> --repo-root <project-root> --deliverable-kind review`
-- Opt-in LLM judge:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\editorial_review.py" --text "Decision: ship the current checklist." --deliverable-kind handoff --llm-judge --model gpt-4o-mini --max-tokens 500 --format json`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/suggest_improvements.py" --project-root <path> --source last-commit`
 
-### Strict Output Gate Command
+Present at most three findings, highest severity first. Do not run this after an ordinary task.
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\run_gate.py" --project-root <path> --strict-output --output-file <deliverable.md>`
-- Inline text:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\run_gate.py" --project-root <path> --skip-lint --skip-test --strict-output --output-text "Decision: ..."`
-- Auto-strict defaults:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\run_gate.py" --project-root <path> --output-file implementation-plan.md`
-- Downgrade intentionally:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\run_gate.py" --project-root <path> --output-file handoff.md --advisory-output`
+## output_guard.py
 
-### Impact Predictor Command
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/output_guard.py" --file <deliverable.md> --repo-root <path> --format json`
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\predict_impact.py" --project-root <path> --files <file1,file2> --depth 2`
+`--llm-judge` only when the user asked. It can send the text to an external API.
 
-### Quality Trend Commands
+## editorial_review.py
 
-- Record:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\quality_trend.py" --project-root <path> --record`
-- Report:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\quality_trend.py" --project-root <path> --report --days 30`
-- Gate-aware report:
-  gate runs now feed `.codex/quality/gate-events.jsonl`, so reports can include gate pass rate, average output quality, and average editorial quality.
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/editorial_review.py" --file <deliverable.md> --repo-root <path> --deliverable-kind review`
 
-### UX Audit Command
+`--llm-judge` only when the user asked. Do not rewrite the deliverable only to satisfy the rubric.
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\ux_audit.py" --project-root <path>`
+## predict_impact.py
 
-### Accessibility Check Command
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/predict_impact.py" --project-root <path> --files <file1,file2> --depth 2`
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\accessibility_check.py" --project-root <path> --level AA`
+## quality_trend.py
 
-### Lighthouse Audit Command
+- Record: `--record`
+- Report: `--report --days 30`
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\lighthouse_audit.py" --url <http://localhost:3000> --device mobile --runs 1`
-- Requires a running URL and Lighthouse availability through `npx`.
+Both take `--project-root`. Recording is periodic and only when the user asked.
 
-### Playwright Runner Commands
+## ux_audit.py
 
-- Check setup:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\playwright_runner.py" --project-root <path> --mode check`
-- Generate skeleton:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\playwright_runner.py" --project-root <path> --mode generate --url <http://localhost:3000/page>`
-- Run tests:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\playwright_runner.py" --project-root <path> --mode run --browser chromium`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/ux_audit.py" --project-root <path>`
 
-### Finding Contract, Shortcut Ledger, Safety Self-Test, and Live Assets
+## accessibility_check.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\finding_contract.py" --file <review.md> --format json`
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\shortcut_ledger.py" --project-root <path> --format json`
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\safety_selftest.py" --format json`
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\verify_live_assets.py" --project-root <path> --manifest <manifest.json> --format json`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/accessibility_check.py" --project-root <path> --level AA`
 
-### Server Lifecycle Helper Command
+## lighthouse_audit.py
 
-- `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\with_server.py" --help`
-- Example:
-  `python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\with_server.py" --server "npm run dev" --port 3000 -- python "<SKILLS_ROOT>\codex-execution-quality-gate\scripts\lighthouse_audit.py" --url http://localhost:3000`
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/lighthouse_audit.py" --url <url> --device mobile --runs 1`
+
+Needs a URL that is already up, or a server the user asked you to start.
+
+## playwright_runner.py
+
+`--mode check`, `--mode generate --url <url>`, or `--mode run --browser chromium`. Always pass `--project-root`.
+
+## finding_contract.py, shortcut_ledger.py, safety_selftest.py, verify_live_assets.py
+
+- `finding_contract.py --file <review.md> --format json`
+- `shortcut_ledger.py --project-root <path> --format json`
+- `safety_selftest.py --format json`
+- `verify_live_assets.py --project-root <path> --manifest <manifest.json> --format json`
+
+Prefix each with `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/"`.
+
+## with_server.py
+
+`python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/with_server.py" --help`
+
+Use it only to start a server the user asked to audit, then run Lighthouse or Playwright against that port.
+
+## tech_debt_scan.py and bundle_check.py
+
+`tech_debt_scan.py --project-root <path>` and `bundle_check.py --project-root <path>`. Both are warnings.

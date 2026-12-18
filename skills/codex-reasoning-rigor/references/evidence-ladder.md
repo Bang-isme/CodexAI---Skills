@@ -68,36 +68,13 @@ claim_risk = high   → Tier 4 required (multiple signals)
 "I think" / "probably" → you're at Tier 1, upgrade or state uncertainty
 ```
 
-## Evidence Escalation Examples
-
-### Example: "The bug is fixed"
+## Worked claim: "the bug is fixed"
 
 | Tier | Evidence | Verdict |
-|---|---|---|
-| 1 | "I changed the code, should be fixed now" | ❌ Insufficient |
-| 2 | "I can see the fix in the diff — the null check is added" | ⚠️ Better, not enough |
-| 3 | "Regression test reproduces the bug → FAIL. Apply fix → PASS." | ✅ Sufficient |
-| 4 | "Regression test passes + full suite passes + manual repro confirms fix" | ✅ Conclusive |
+| --- | --- | --- |
+| 1 | "I changed the code, so it should be fixed" | Insufficient |
+| 2 | "The diff adds the null check" | Not enough for a completion claim |
+| 3 | "Reproduction failed, then passed after the fix" | Sufficient |
+| 4 | "That test passed and the caller suite passed" | Use this for a shared module or a ship |
 
-### Example: "The API is working"
-
-| Tier | Evidence | Verdict |
-|---|---|---|
-| 1 | "The code looks correct" | ❌ |
-| 2 | "Route is registered in `routes/index.js`, handler exists" | ⚠️ |
-| 3 | "`curl -X POST /api/users -d '...' → 201 Created`" | ✅ |
-| 4 | "Curl returns 201 + test passes + invalid input returns 422" | ✅ Conclusive |
-
-### Example: "Dependencies are compatible"
-
-| Tier | Evidence | Verdict |
-|---|---|---|
-| 1 | "React 18 works with React Router 6" | ❌ |
-| 2 | "`package.json` shows compatible version ranges" | ⚠️ |
-| 3 | "`npm install` → 0 peer dependency warnings + `npm run build` → exit 0" | ✅ |
-
-## Integration with Other Skills
-
-- **codex-verification-discipline**: Uses this ladder to determine if evidence is sufficient before making claims
-- **codex-reasoning-rigor**: Uses this ladder during the "Repo Grounding" step
-- **codex-execution-quality-gate**: Gate scripts produce Tier 3/4 evidence automatically
+`codex-verification-discipline` uses this ladder before a completion claim. Gate scripts can produce Tier 3 evidence; they do not replace reading the output.

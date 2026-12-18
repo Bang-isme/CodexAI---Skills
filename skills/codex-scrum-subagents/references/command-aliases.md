@@ -1,6 +1,6 @@
 # Scrum Command Aliases
 
-Use these aliases as short, repeatable entry points for the Scrum kit.
+One alias per request. `$scrum-install` is the only alias that writes the kit, and only when the user asked to install.
 
 ## Installer Aliases
 

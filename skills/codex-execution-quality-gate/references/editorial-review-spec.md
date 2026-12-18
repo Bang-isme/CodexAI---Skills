@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Evaluate whether a written deliverable reads like a decision-ready engineering artifact rather than generic AI-safe prose.
+Evaluate whether a written deliverable reads like a decision-ready engineering artifact rather than generic AI-safe prose. Report the score. Do not rewrite the file unless the user asked.
 
 This check complements `output_guard.py`:
 

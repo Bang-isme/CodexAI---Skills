@@ -1,202 +1,52 @@
 # Priority Engine
 
-Rules for calculating, ordering, and maintaining the priority queue that tells the agent what to work on next.
+Build the queue from `sprint-state.json`, `blockers.json`, and `milestones.json`. If a field is missing, skip that modifier. Do not invent a story, a test failure, or a person to contact.
 
-## Priority Score Formula
+`final_score = base_score + urgency_bonus + deadline_bonus + blocker_penalty`
 
-```
-final_score = base_score + modifiers
+| Priority | Base |
+| --- | --- |
+| `critical` | 100 |
+| `high` | 70 |
+| `medium` | 40 |
+| `low` | 10 |
 
-base_score = story_priority_score
-modifiers  = urgency_bonus + dependency_bonus + deadline_bonus 
-           + quality_bonus + blocker_penalty + staleness_bonus
-```
+| Modifier | When | Change |
+| --- | --- | --- |
+| Dependency | Another story in the file lists this id as a dependency | +30 |
+| Deadline | Linked milestone inside 3 / 7 / 14 days | +40 / +20 / +10 |
+| Stale WIP | `in_progress` and `started_at` is more than 3 days ago | +20 |
+| Blocked | Story status is `blocked` | -50 |
+| Review waiting | Status is `in_review` | +15 |
 
-### Base Scores
+A blocked story stays off the "start work" list. Add one `unblock` item for that story. Its score is `critical` base 100, plus the dependency bonus and the deadline bonus when those fields exist. The unblock action is the `description` already on the blocker. If the blocker has no next step, ask the user.
 
-| Priority Level | Base Score | When to Assign |
-|---|---|---|
-| `critical` | 100 | Production broken, data loss, security breach |
-| `high` | 70 | Sprint goal dependency, customer-facing blocker |
-| `medium` | 40 | Normal feature work within sprint commitment |
-| `low` | 10 | Cleanup, nice-to-have, stretch goals |
+Add a `fix` item only when a command in this session failed. Use the command's summary as the action. Do not scan the repo for a quality score during queue generation.
 
-### Modifiers
+Then add `continue` for `in_progress`, `review` for `in_review`, and `start` for `todo`. Sort by score descending.
 
-| Modifier | Condition | Score Change | Rationale |
-|---|---|---|---|
-| **Dependency bonus** | Other stories depend on this completing | +30 | Unblocks downstream work |
-| **Deadline bonus (urgent)** | Related milestone < 3 days | +40 | Time pressure |
-| **Deadline bonus (approaching)** | Related milestone < 7 days | +20 | Upcoming pressure |
-| **Deadline bonus (normal)** | Related milestone < 14 days | +10 | Awareness |
-| **Quality regression** | Test failures or critical debt introduced | +35 | Quality before features |
-| **Staleness bonus** | WIP > 3 days without progress | +20 | Avoid stale work |
-| **Blocker penalty** | Story is currently blocked | -50 | Don't schedule blocked work |
-| **Review waiting** | PR open > 24h without review | +15 | Unblock review pipeline |
+## WIP
 
-### Score Examples
+If `in_progress` stories already exceed the limit, do not recommend `start`.
 
-```
-PAY-001 (critical, blocked, deadline 4d):
-  base: 100 + deadline(+20) + blocker(-50) = 70
-  → But blocker itself gets score:
-  UNBLOCK-PAY-001: 100 + dependency(+30) + deadline(+20) = 150 → TOP PRIORITY
+| Who is working | Limit |
+| --- | --- |
+| One person | 2 |
+| Two or three | 3 |
+| The user did not say | 2 |
 
-CART-005 (medium, in_progress, no deadline):
-  base: 40 + staleness(0, only 1 day) = 40
+## Reorder
 
-ORDER-002 (medium, todo, no dependency):
-  base: 40 = 40
-```
+`$priority reorder` writes the ids the user sent, in that order, with their reason and the previous order. Do not show a sample order.
 
-## Queue Generation Algorithm
+## Refresh
 
-```
-function generateQueue(sprint_state, blockers, risks, milestones):
-  queue = []
+Rebuild the queue on `$today` when the user asked for priorities, and after `$done`, `$block`, `$unblock`, or a milestone edit. A status question can read the existing queue without rewriting it.
 
-  # Step 1: Add unblock tasks for active blockers
-  for blocker in blockers.active:
-    queue.add({
-      type: "unblock",
-      id: blocker.story_id,
-      score: calculate_unblock_score(blocker, milestones),
-      action: suggest_unblock_action(blocker)
-    })
+## No sprint file
 
-  # Step 2: Add quality fixes if quality is degrading
-  quality = check_quality_signals()
-  if quality.test_failures > 0:
-    queue.add({ type: "fix", score: 135, action: "Fix failing tests before new work" })
-  if quality.critical_security > 0:
-    queue.add({ type: "fix", score: 150, action: "Fix critical security finding" })
+Say there is no sprint. Do not switch to a kanban scan of TODOs or tests. Ask before `$sprint-init`.
 
-  # Step 3: Add in-progress stories (continue work)
-  for story in sprint_state.stories where status == "in_progress":
-    queue.add({
-      type: "continue",
-      id: story.id,
-      score: calculate_story_score(story, milestones)
-    })
+## Forecast
 
-  # Step 4: Add in-review stories (review waiting)
-  for story in sprint_state.stories where status == "in_review":
-    queue.add({
-      type: "review",
-      id: story.id,
-      score: story.base_score + 15  # review bonus
-    })
-
-  # Step 5: Add todo stories (start new work)
-  for story in sprint_state.stories where status == "todo":
-    queue.add({
-      type: "start",
-      id: story.id,
-      score: calculate_story_score(story, milestones)
-    })
-
-  # Step 6: Sort by score descending
-  queue.sort(by: score, descending)
-
-  # Step 7: Apply WIP limit
-  wip_count = count(queue where type in ["continue", "start"] and not blocked)
-  if wip_count > 3:
-    warn("WIP limit: consider finishing in-progress before starting new")
-
-  return queue
-```
-
-## WIP (Work-In-Progress) Limits
-
-| Team Size | Recommended WIP Limit | Rationale |
-|---|---|---|
-| 1 person | 2 stories max | Focus prevents context switching |
-| 2-3 people | 3-4 stories max | Some parallelism, but finish before starting |
-| 4+ people | N stories (1 per person + 1 buffer) | Buffer for blocked items |
-
-**Hard rule:** If WIP > limit, the priority queue should NOT recommend starting new stories. Instead, it should recommend finishing or unblocking existing work.
-
-## Reordering Rules
-
-Users can override the calculated order with `$priority reorder`:
-
-```
-$priority reorder
-> Current queue:
-> 1. UNBLOCK PAY-001 (score: 150)
-> 2. CONTINUE CART-005 (score: 40)
-> 3. START ORDER-002 (score: 40)
->
-> Enter new order (comma-separated IDs) or 'keep':
-> PAY-001, ORDER-002, CART-005
-```
-
-Manual overrides are recorded with timestamp and reason:
-
-```json
-{
-  "override": {
-    "timestamp": "2026-04-21T09:30:00Z",
-    "previous_order": ["PAY-001", "CART-005", "ORDER-002"],
-    "new_order": ["PAY-001", "ORDER-002", "CART-005"],
-    "reason": "User: ORDER-002 has customer demo dependency"
-  }
-}
-```
-
-## Priority Queue Refresh
-
-The queue should be regenerated:
-
-| Event | Action |
-|---|---|
-| `$today` / `$pulse` | Full regeneration |
-| `$done <id>` | Remove from queue, recalculate |
-| `$block <id>` | Add blocker penalty, add unblock task |
-| `$unblock <id>` | Remove blocker penalty, remove unblock task |
-| `$milestone` added/changed | Recalculate deadline bonuses |
-| Quality regression detected | Add quality fix task |
-
-## Special Queue Items
-
-### Morning First Task
-
-The first item in the queue gets special treatment:
-
-```markdown
-## 🎯 Start Here
-
-**[UNBLOCK PAY-001]** — Contact @team-lead for Stripe API key
-
-Why this first: PAY-001 has been blocked 3 days. PAY-002 and PAY-003 depend on it 
-(8 story points). Sprint demo deadline in 4 days.
-
-Estimated time: 15 minutes
-Then move to: CART-005 (continue rounding fix)
-```
-
-### End-of-Day Review
-
-Before session end, if `$today` ran that morning, suggest:
-
-```markdown
-## 📝 End-of-Day Check
-
-- [ ] Did you complete today's #1 priority?
-- [ ] Any new blockers to log? ($block)
-- [ ] Any stories to mark done? ($done)
-- [ ] Any new risks identified? ($risk)
-- [ ] Generate session summary? ($session-summary)
-```
-
-## Decision: What If No Sprint Exists?
-
-If `.codex/pulse/sprint-state.json` doesn't exist, priority engine operates in **kanban mode**:
-
-1. Read recent git activity for project awareness
-2. Check for TODO/FIXME annotations
-3. Run quality signals
-4. Present project health without sprint framing
-5. Suggest: "Would you like to initialize sprint tracking? Use `$sprint-init`"
-
-This ensures `$today` always produces useful output, even without formal sprint management.
+When `velocity_history` has three `delivered` numbers, recommended commitment is their average times 0.85. Otherwise say there is not enough history.

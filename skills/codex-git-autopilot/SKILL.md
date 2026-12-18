@@ -1,83 +1,32 @@
 ---
 name: codex-git-autopilot
-description: Use when committing or pushing completed work; automates gate-aware conventional commits with optional signing and CI/CD checks.
+description: Use when the user asked to commit or push completed work, with a gate check before any commit.
 load_priority: on-demand
 ---
 
 ## TL;DR
-Collect files → stage → run pre-commit gate → generate conventional commit → GPG sign → push. Never commits on gate failure, never force pushes.
+Commit only the files the user named, after the pre-commit gate passes. Push only when they asked to push. Never force-push. Never change Git config.
 
 # Git Autopilot
 
-## Activation
+## When
+The user asked to commit or push. `$auto-commit` or `$codex-git-autopilot` counts. Do not commit because a task finished.
 
-1. Activate when the user needs automated commit/push with safety gates.
-2. Activate on explicit `$codex-git-autopilot` or `$auto-commit`.
+## Command
+Run `--help` first.
 
-Automates the commit-push cycle with production-grade safety.
+`python "<SKILLS_ROOT>/codex-git-autopilot/scripts/auto_commit.py" --project-root <path> --files <path...> --no-push`
 
-## Pipeline
+- `--files` accepts individual existing files, not directories or globs. Start with an empty index. For deletions or an already staged diff, inspect that diff and use the project's normal Git workflow without unstaging user work.
+- Drop `.env`, credential files, and private keys. If the user named one, stop and warn. Do not commit it.
+- Commit only by default (`--no-push` still accepted). Use `--push` only for an authorized push to the current branch on origin.
+- `--skip-tests` only when the user asked to skip tests. The default gate is `auto_gate.py --mode quick`, which includes the security scan.
+- `--message` when the user supplied the subject. Otherwise let the script build a conventional subject from the staged paths and show it.
+- `--dry-run` previews selected paths, branch, message and push intent without staging, signing, running checks or publishing. It is not evidence that tests passed.
+- Do not pass `--setup-gpg`. Do not run `git config` or generate a key. If signing is not configured, the script commits unsigned. Say that in the result.
 
-1. **Collect** - Only task-related files (explicit `--files` list)
-2. **Stage** - `git add` specified files
-3. **Gate** - Run `pre_commit_check.py` (lint, secret scan, debug check, tests)
-4. **Message** - Auto-generate Conventional Commit (`feat(scope): description`)
-5. **Sign** - GPG sign for GitHub Verified badge (auto-detect config)
-6. **Push** - Auto-push to origin (never force push)
+## Gate
+`status: blocked` means the commit did not happen. Check `git status` before any retry. Report the blocker and preserve unrelated changes.
 
-## Quick Commands
-
-### Commit task-related files
-
-```bash
-python auto_commit.py --project-root ./ --files src/models/User.js src/routes/user.routes.js
-```
-
-### Commit with custom message
-
-```bash
-python auto_commit.py --project-root ./ --files src/models/User.js -m "feat(user): add email validation"
-```
-
-### Dry-run (preview)
-
-```bash
-python auto_commit.py --project-root ./ --files README.md --dry-run
-```
-
-### Setup GPG for Verified badge
-
-```bash
-python auto_commit.py --setup-gpg
-```
-
-## Safety Guarantees
-
-- `NEVER` commits if pre-commit gate fails
-- `NEVER` force pushes
-- Unstages files on gate failure (clean state)
-- Falls back to unsigned commit if GPG fails
-- Timeout on all git operations (60s)
-- Conventional Commits format (CI/CD compatible)
-
-## GPG Setup (One-Time)
-
-Run `python auto_commit.py --setup-gpg` for interactive guide, or:
-
-```bash
-winget install GnuPG.GnuPG
-gpg --quick-generate-key "your@email.com" rsa4096 sign never
-gpg --list-secret-keys --keyid-format=long
-git config --global user.signingkey YOUR_KEY_ID
-git config --global commit.gpgsign true
-gpg --armor --export YOUR_KEY_ID
-```
-
-Paste the exported key in GitHub Settings > SSH and GPG Keys > New GPG Key.
-
-## Integration
-
-This skill integrates with:
-
-- `codex-execution-quality-gate/scripts/pre_commit_check.py` (CI gate)
-- `codex-project-memory/scripts/generate_changelog.py` (reads commit history)
+## Reply
+`status`, branch, subject, file list, gate result, and whether push ran or was skipped. On success, include the commit hash from the JSON. Do not paste keys or hook output beyond the blocking lines.

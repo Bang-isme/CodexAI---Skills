@@ -8,7 +8,7 @@ Moved from `codex-master-instructions/SKILL.md` so the always-loaded skill stays
 | --- | --- | --- |
 | question | explain, what is, how does | answer directly, no code edit flow |
 | survey | analyze repo, list files, overview | inspect and report, do not modify files |
-| simple-code | fix/add/change in small scope (1-3 files, single domain) | load L0/L1 context, implement with TDD (`$tdd`), run `$check` |
+| simple-code | fix/add/change in small scope (1-3 files, single domain) | inspect callers, test the behavior and run a focused check; no project map or memory writes by default |
 | complex-code | build/create/refactor multi-step or cross-module | 4-Tier Memory Read -> intent -> spec/contract if cross-domain -> plan (`$plan`) -> isolate (`$worktree`) -> TDD + SILC seam verification -> gate -> Memory Write-Back |
 | prototype | MVP, fullstack, from scratch | `$hook` -> `$init-profile` if needed -> `$genome`/`$init-docs` -> `$spec` (lock `AC-###` + `SILC-###` contracts) -> `$plan` -> implement + verify seams -> `$check-full` -> Memory Write-Back |
 | debug | error, bug, broken | `$root-cause` (4-phase trace across component boundaries) -> failing reproduction test (`$tdd`) -> minimal fix -> regression gate |
@@ -19,7 +19,7 @@ Single page or component UI uses `codex-frontend-design` fast path. Do not requi
 
 ## 7-Stage SDLC + SILC Closed-Loop Pipeline
 
-For multi-file, cross-domain, or long-horizon engineering tasks, execute these 7 stages in order without skipping seams:
+For substantial cross-domain or long-horizon engineering tasks, execute these 7 stages in order without skipping seams. Skip document generation when no corresponding artifact is required. A file count alone is not an integration boundary.
 
 1. **Stage 1 — Preflight & 4-Tier Memory Read:** Inspect Tier 1 (`.codex/profile.json`, active session/pulse), Tier 2 (`genome.md`, `INDEX.md`), Tier 3 (`SPEC.md`, `DESIGN.md`, `decisions/`), and Tier 4 (active role doc only).
 2. **Stage 2 — Intent & Boundary Classification:** Parse goal, constraints, primary/supporting agents, and confirmation conditions via `codex-intent-context-analyzer`.
@@ -65,7 +65,7 @@ No completion claims without fresh verification evidence. Identify the command, 
 
 - New feature: `$tdd` + pre_commit_check
 - Bug fix: `$root-cause` + `$tdd` + pre_commit_check
-- UI change: ux_audit + accessibility_check + `$visual-gate`
+- UI change: check affected controls and viewport; for a substantial change add ux_audit + accessibility_check + `$visual-gate`
 - Deploy: security_scan + lighthouse/playwright when available
 
 ## Script Invocation

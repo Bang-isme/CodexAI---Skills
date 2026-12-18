@@ -124,4 +124,26 @@ When a scene misses frame budget, ablate in this order and stop at the first ste
 - Loading replaces the control or shows progress on the same layout; do not jump the page.
 - Destructive actions confirm in place when possible.
 
+## 7-Point Motion Decision Contract & Dual-Channel Physics
+
+Before adding any interaction or transition, answer the 7 motion decisions:
+1. **Trigger:** What user action or system event initiates it?
+2. **Meaning:** What state, causality, or spatial continuity does it communicate?
+3. **Elements:** Which exact elements move, morph, or change surface state?
+4. **Direction:** Why does this direction clarify the relationship between old and new states?
+5. **Timing:** Does the transition sit in its numeric band and avoid delaying the next action?
+6. **Interruption:** Can the user reverse, dismiss, or proceed mid-flight without waiting?
+7. **Fallback:** What designed still frame renders under `prefers-reduced-motion: reduce`?
+
+### Dual-Channel Physics & Feedback Escalation
+- **Spatial Channel (position, size, container transform, shape morph):** Use Expo Out (`cubic-bezier(0.16, 1, 0.3, 1)`) for precision workbenches or calibrated interruptible `linear()` springs for tactile/expressive surfaces.
+- **Effects Channel (opacity, color, surface tint, blur):** Strictly monotonic ease-out (`cubic-bezier(0.2, 0, 0, 1)`) — zero overshoot.
+- **4-Level Feedback Escalation:** Always pick the quietest sufficient level: (1) **Inline state** (field validation, status text) → (2) **Component state** (pressed, selected, expanded, `aria-busy`) → (3) **Transient message** (toast/snackbar with Undo) → (4) **Modal interruption** (permissions or high-risk decisions only).
+- **Platform Truth:** Never copy platform-specific spring constants (such as Compose stiffness/damping values) into CSS or Flutter and label them official cross-platform tokens.
+
+### Progress & Loading Honesty
+- Use a determinate indicator when completion fraction is genuinely known; use indeterminate progress only when wait time is truly unknown.
+- Suppress spinners for waits under `150ms`; once shown, hold for `400–600ms` so the indicator does not blink.
+- Prefer layout-matched skeletons for multi-item surfaces when load geometry is known, keep relevant context visible, expose progress accessibly (`aria-busy`, live regions), and offer cancel/retry recovery where supported.
+
 Catalog snippets in `micro-interactions.md` are optional examples after purpose is chosen. Do not add two interactions because a list exists.

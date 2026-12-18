@@ -54,3 +54,4 @@ Invented savings are a failing signal even when the rest of the text looks speci
 
 The script scores text heuristically. A pass is not proof of correctness.
 Use it as a guardrail against generic wording, not as a replacement for real verification.
+Do not rewrite a deliverable only to raise this score.

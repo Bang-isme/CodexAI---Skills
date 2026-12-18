@@ -1,6 +1,8 @@
 # Domain Specialist Routing Index
 
 Canonical routing tables, combo detection, and signal maps. Keep `SKILL.md` short.
+
+Open this file only when the domain is ambiguous, two domains must be combined, or you need a starter. A one-domain task already named in `SKILL.md` loads at most two references and stops. Do not scan `.codex/feedback/` for a single-file fix.
 Frontend implementation references live in `codex-frontend-implementation/references/`; tables below link there directly. Bare filenames in the combo tables for `frontend-rules.md`, `react-patterns.md`, `css-architecture.md`, `accessibility-rules.md`, `nextjs-patterns.md`, and `gsap-mastery.md` resolve to those frontend-implementation copies.
 
 Load at most 4 references on the first pass. Quality gates are owned by `codex-execution-quality-gate` / `codex-visual-quality-gate`, not this skill.
@@ -10,15 +12,11 @@ Detect primary domain from file signals -> load matching references from routing
 
 ## Output Quality Guardrails
 
-Consult `references/output-quality-gates.md` when evaluating scope fit, anti-generic domain quality, or architectural proportionality:
-1. The **3-Second Rule**: 3 questions before any output.
-2. Domain-specific **Quality Gates** (FE / BE / DB).
-3. A **Scope Fit Gate** before adding abstractions, dependencies, queues, caches, services, or framework layers.
-4. A **12-point Anti-Generic Checklist** after generating output.
+Stay inside the references already loaded. Do not open `references/output-quality-gates.md` from this skill. The gate skills own that file.
 
-**If your output could be copy-pasted into any random project and still work without modification, it is generic. Generic = failure. Re-think and rewrite.**
-
-**If your solution adds architecture the current task does not need and cannot justify with repo evidence, it is overengineered. Overengineered = failure. Shrink the design.**
+1. Name the user-visible result before adding a layer.
+2. If the same answer would fit any project, use a file, type, or constraint from this repo.
+3. Do not add a queue, cache, service, or design system unless the simpler change fails a requirement you can point to.
 
 # Domain Specialist
 
@@ -41,6 +39,8 @@ If the file does not exist or fails to parse:
 See: `references/project-profile-spec.md` for schema and validation rules.
 
 ## Feedback-Aware Supplemental Loading
+
+Skip this scan for a single-file fix. Use it when the same domain has been failing across sessions.
 
 After determining the primary domain (via profile or detection), check for recurring feedback patterns:
 1. Scan `.codex/feedback/*.md` files from the last 30 days.

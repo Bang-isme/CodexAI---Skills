@@ -62,12 +62,13 @@ Out of scope:
 - Use ARIA only when semantic elements are insufficient.
 - Keep heading hierarchy logical and non-skipping where possible.
 - Associate errors with fields and provide summary for complex forms.
-- Support reduced motion for transitions and animations.
-- Ensure sufficient color contrast for text and controls.
+- Support reduced motion: under `prefers-reduced-motion: reduce`, show an instant state with the same content. Do not animate the only explanation of a control.
+- Text contrast is 4.5:1 for body text under 18pt, and 3:1 for large text and for a control boundary against the adjacent surface. An 8% hairline usually fails as an input border; use a solid edge.
+- Focus is `:focus-visible` with at least a 2px outline at about 3:1. A hover color change is not a focus style.
 - Provide alt text for informative images and empty alt for decorative images.
 - Handle dynamic content announcements with live regions where needed.
 - Validate tab order after conditional rendering changes.
-- Ensure touch targets are large enough on mobile interfaces.
+- Targets are at least 24px, and 44px on the smaller side for a coarse pointer. Do not shrink a target to center an icon optically.
 - Include accessibility checks in CI and release gates.
 
 ## Anti-Patterns
@@ -76,7 +77,7 @@ Out of scope:
    ✅ Good: Use native `button`, `input`, and `select` controls, or implement the full ARIA pattern including role, keyboard handling, and state attributes.
 
 2. ❌ Bad: Removing focus outlines globally.
-   ✅ Good: Keep visible focus indicators and style `:focus-visible` with at least a 2px outline and sufficient contrast.
+   ✅ Good: Keep visible focus indicators and style `:focus-visible` with at least a 2px outline at about 3:1 against the adjacent color. Do not remove the outline to match a hairline surface.
 
 3. ❌ Bad: Using placeholder text as sole label.
    ✅ Good: Render persistent labels with `<label for>` and use placeholders only for examples or hints.

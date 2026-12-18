@@ -84,3 +84,22 @@ Use `oklch(Lightness Chroma Hue)` for all new color tokens. Unlike hex or RGB, O
   - Secondary text (`--ink-secondary`) vs background: keep `|ΔL| >= 0.48`.
 - **Dark Mode Depth:** In dark mode, drop shadows are barely visible. Communicate elevation by stepping surface lightness **upward** (`L: 0.14 -> 0.18 -> 0.22`) and pairing with a `1px` top/outer border (`--border-subtle`).
 - `DESIGN.md` contracts support both `oklch(...)` and `#RRGGBB` hex tokens.
+
+---
+
+## 4. Semantic Color Roles, State Contrast & Dynamic Color Fallback
+
+Build a semantic role system rather than ad-hoc hex values. When mapping expressive palettes or Material semantic roles onto CSS OKLCH tokens:
+
+| Semantic Role | Purpose | Verification Rule |
+| --- | --- | --- |
+| `primary` / `on-primary` | High-emphasis primary action fill and foreground label | Check rendered contrast `>= 4.5:1` (`>= 3:1` large) |
+| `primary-container` / `on-primary-container` | Tonal highlight chips, active nav pills, focal callouts | Distinguish clearly from resting surface without stealing primary CTA contrast |
+| `secondary` / `tertiary` (+ `-container`) | Subordinate interactive controls (`secondary`) and subtle brand accents (`tertiary`) | Never assign a different accent hue to every neighboring card |
+| `surface-0..3` / `on-surface` / `on-surface-variant` | Calibrated `2%–5%` tonal depth steps plus primary (`|ΔL| >= 0.65`) & secondary (`|ΔL| >= 0.48`) ink | Prefer tonal surface steps over wrapping every card in drop shadows |
+| `outline` / `outline-variant` | Control boundaries (`outline`, `>= 3:1`) vs decorative dividers (`outline-variant`, `8%–15%`) | Never use `outline-variant` as the sole visible border of an interactive `<input>` or focus ring |
+| `inverse-surface` / `inverse-on-surface` | Snackbars, tooltips, and high-contrast floating status feedback | Test polarity in both light and dark modes |
+
+- **Post-Overlay Contrast Verification:** Always measure foreground/background contrast *after* hover/pressed/selected/disabled opacity layers and theme switches resolve—never treat raw seed colors as accessible UI tokens.
+- **Non-Color Signals:** Never communicate status, selection, validation, or severity via color alone; always pair with label text, icon, or shape change.
+- **Dynamic Color & Brand Fallback:** When OS/platform dynamic theming is enabled, verify critical status roles and brand legibility across generated palettes, and always keep a contrast-verified static OKLCH brand palette as fallback.

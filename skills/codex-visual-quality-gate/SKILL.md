@@ -2,11 +2,17 @@
 name: codex-visual-quality-gate
 description: Use when a page looks rough on a phone, text is faint, keyboard focus is missing, or a UI change needs an accessibility check.
 load_priority: on-demand
-version: "19.0.0"
+version: "19.1.0"
 ---
 
 ## TL;DR
-Mechanical checks are source evidence, not aesthetic scores. A valid approval requires complete route × viewport × state capture evidence and a recorded review of every stitched page and source slice. Missing browser, screenshots, coverage, provenance, or review is `DEGRADED`; high-confidence defects or gaps fail.
+Mechanical checks are source evidence, not aesthetic scores. A valid approval of a substantial UI change requires complete route × viewport × state capture evidence and a recorded review of every stitched page and source slice. Missing browser, screenshots, coverage, provenance, or review is `DEGRADED`; high-confidence defects or gaps fail.
+
+## How much evidence
+
+**Patch.** One existing control changed for contrast, focus, copy, spacing, or a single state. Exercise that control with the keyboard, on the viewport where it failed, in the state you changed. Capture that route, state, and viewport, and record the capture key. A missing capture of the affected surface is still `DEGRADED`. Do not run the seven-anchor matrix, the narrative scroll protocol, or a craft-pillar review. Skipping a golden-ratio grid is not a defect when the task, contrast, focus, and target size hold.
+
+**Substantial.** A new surface, a structural layout change, shared tokens, navigation, motion, or more than one route. Run the workflow below. Missing browser, screenshots, coverage, provenance, or image inspection is `DEGRADED`. Optional craft scores never override clipping, overflow, contrast, or a missing capture.
 
 ## Activation
 Substantial UI delivery or `$visual-gate`. Skip backend-only work.
@@ -22,19 +28,25 @@ Substantial UI delivery or `$visual-gate`. Skip backend-only work.
    - When custom or meaningful imagery is used, inspect it in the rendered component at its actual size. At relevant desktop, tablet, and mobile captures, verify its crop and focal point, safe space, copy contrast, relationship to the visual direction, and any specified art-direction change. Check meaningful versus decorative alt text, confirm essential content and controls still work without the asset, and exercise its image-load failure fallback. Record findings against capture keys; do not require an image when the product has no image job.
    - When the UI change also moves files, adds a shared abstraction, or changes state/data ownership, review the new dependency direction and affected consumers. Confirm the structural move solves a concrete maintenance issue; line count alone is not evidence. Run the relevant type, test, and build checks, and record gaps rather than requiring unrelated project-wide cleanup.
 4. Run `scripts/visual_quality_gate.py --project-root <app> --capture-manifest <manifest> --format json`. It checks all routes/flows/states, seven anchor profiles, breakpoint edges, PNG dimensions, continuous overlapping slice coverage, responsive sweep samples, overflow, provenance, and visual/functional/accessibility review completeness.
-Optional craft scores use `references/anchored-craft-rubric.md`. A 1–10 score never overrides blocking clipping, overflow, contrast, or missing-capture defects. Narrative, scroll, and WebGL surfaces also run `references/narrative-runtime-qa.md` (chapter progress, inert chapters, capture jumps, 404 assets, context loss, the mobile URL bar, and 200% zoom). Deterministic helpers in `scripts/visual_quality_gate.py` — `evaluate_motion_contract`, `evaluate_scroll_chapter_state`, `evaluate_pricing_contract`, and `evaluate_originality_check` — check those contracts. They do not replace capture evidence.
+Optional craft scores use `references/anchored-craft-rubric.md`. A 1–10 score never overrides blocking clipping, overflow, contrast, or missing-capture defects. Narrative, scroll, and WebGL surfaces also run `references/narrative-runtime-qa.md` (chapter progress, inert chapters, capture jumps, 404 assets, context loss, the mobile URL bar, and 200% zoom). Deterministic helpers in `scripts/visual_quality_gate.py` — `evaluate_motion_contract`, `evaluate_scroll_chapter_state`, `evaluate_pricing_contract`, `evaluate_originality_check`, and `evaluate_design_review_evidence` (also via `--review-evidence <json>`) — check those contracts. They do not replace capture evidence.
 
 5. Fix or justify high-confidence findings; perform at most two inspect/fix rounds. For each material manual finding, record its capture key or source location, observed symptom, user impact, severity, confirmed root cause or hypothesis, expected outcome, and actual resolution/verification. After a structural change, review the full width sweep and breakpoint edges; after shared-style, token, navigation, or state changes, recheck affected routes and shared-component consumers and record the regression matrix in the existing audit note for broad work. Unresolved blocking/P0/P1 findings fail. Missing coverage or image inspection is `DEGRADED`.
 
 Viewport anchors (CSS px at device scale 1): 1280×800, 1440×900, 1920×1080; 768×1024, 1024×768; 390×844, 844×390. These are browser emulations, not physical-device certification.
 
 ## References
+
+Do not open a pillar to decide pass or fail. Open one only when the UX contract required that decision and a capture shows it hurting the task:
+
 - `../codex-frontend-design/references/golden-ratio-grids.md`
 - `../codex-frontend-design/references/typography-harmonic-scales.md`
 - `../codex-frontend-design/references/anti-slop-borders-motion.md`
 - `../codex-frontend-design/references/rounding-visual-balance.md`
-- `references/anchored-craft-rubric.md`
-- `references/narrative-runtime-qa.md`
+
+Open the matching file only when that surface is in scope:
+
+- `references/anchored-craft-rubric.md` for an optional score
+- `references/narrative-runtime-qa.md` for narrative, scroll, or WebGL
 - `../codex-frontend-design/references/anti-slop.md`
 - `../codex-frontend-design/references/composition.md`
 - `../codex-frontend-design/references/motion.md`

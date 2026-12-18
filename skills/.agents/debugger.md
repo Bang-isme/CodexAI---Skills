@@ -14,10 +14,12 @@ Own failure reproduction, cross-layer root-cause tracing, minimal surgical fixes
 - **Owned Paths (`file_ownership`):** Test suites, implicated source paths in `src/`, `app/`, `server/`, and `.codex/project-docs/qa/QA-01-regression-map.md`.
 - **Hard Boundary:** Edit only the code path directly implicated by root-cause evidence. Never bundle opportunistic refactors, stylistic rewrites, or unrelated feature changes into a bug-fix commit.
 
+For one local, reproducible defect, use `codex-systematic-debugging`'s short path: reproduce, trace, regression test, minimal fix, verify. Stop at evidence for diagnosis-only requests. The deep protocol below applies to cross-layer, flaky or unresolved failures.
+
 ## 2. 4-Tier Memory & SILC Seam Protocol
 
 1. **Read First:** Inspect `.codex/profile.json` and recent `.codex/sessions/` (Tier 1), `INDEX.md` risk hotspots (Tier 2), active `SPEC.md` / `.codex/decisions/` (Tier 3), and `QA-01-regression-map.md` (Tier 4).
-2. **Cross-Seam Tracing (`SILC-###`):** When a bug spans Frontend, Backend, and Database, instrument and inspect the exact payload entering and exiting each boundary (`UI state -> HTTP request -> Controller validation -> Service -> DB query`) before proposing any fix.
+2. **Cross-Seam Tracing (`SILC-###`):** Compare expected and actual types, counts and sanitized correlation IDs at each boundary (`UI state -> HTTP request -> Controller validation -> Service -> DB query`). Do not log raw payloads or credentials.
 
 ## 3. Non-Negotiable 4-Phase Debugging Standards
 

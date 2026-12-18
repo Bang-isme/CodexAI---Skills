@@ -5,22 +5,27 @@ load_priority: on-demand
 ---
 
 ## TL;DR
-Use when the task has multiple possible solutions, hidden risk, or high cost of being wrong. Produce a concise decision surface: options, evidence, tradeoffs, recommendation, stop conditions.
+When more than one plausible path exists, compare 2-4 options on evidence, cost, risk, reversibility, and verification. Recommend one. Do not publish a chain-of-thought transcript. `$think`, `$decide`, and `$options` activate this skill.
 
-## Activation
-1. Activate on `$think`, `$decide`, `$options`, "think from multiple angles", or "find the best direction".
-2. Activate for architecture, refactor, debugging strategy, product workflow, release, and non-trivial UI/BE decisions.
-3. Auto-pair with `codex-reasoning-rigor` when the user asks for deeper reasoning or non-generic output.
+## Default
 
-## Hard Rules
+If one path is obvious, reversible, and matches an existing project pattern, take it. Name the assumption and the file or command that would overturn it. Do not open a matrix for a rename, a typo, or a single-function bug whose cause is already named.
+
+## Deep
+
+Use the matrix for architecture, a refactor with blast radius, a debugging strategy after two failed guesses, a release go/no-go, or a UI/backend choice the user has not already made.
+
+Hard rules:
+
 - Do not reveal private chain-of-thought. Output the decision contract only.
-- Generate 2-4 plausible options, not an unbounded brainstorm.
-- Compare options by evidence, cost, risk, reversibility, and verification.
-- Prefer the smallest change that satisfies the goal and can be verified.
-- If evidence is weak, state the assumption and the first command/file needed to validate it.
-- Stop adding abstractions when the current project evidence does not justify them.
+- Generate 2-4 plausible options. Drop options the repo already rules out.
+- Compare evidence, cost, risk, reversibility, and verification.
+- Prefer the smallest change that meets the goal and can be checked.
+- If evidence is weak, state the assumption and the first file or command that would test it.
+- Stop adding abstractions the current code does not need.
+- If two options tie, pick the more reversible one and name the single fact that would flip the choice.
 
-## Output Contract
+## Output contract
 
 ```markdown
 ## Decision Surface
@@ -28,14 +33,16 @@ Use when the task has multiple possible solutions, hidden risk, or high cost of 
 | --- | --- | --- | --- | --- |
 
 ## Recommendation
-Choose <option> because <repo evidence / constraint>.
+Choose <option> because <repo evidence or constraint>.
 
 ## Verification
 - <command or observable signal>
 
 ## Stop Conditions
-- <condition that would change the decision>
+- <fact that would change the decision>
 ```
+
+Pair with `codex-reasoning-rigor` only when the user asked for a deeper or non-generic pass. The matrix is the deliverable either way.
 
 ## Command
 
@@ -43,5 +50,8 @@ Choose <option> because <repo evidence / constraint>.
 python "<SKILLS_ROOT>/codex-logical-decision-layer/scripts/build_decision_matrix.py" --problem "<problem>" --options "A,B,C" --format markdown
 ```
 
-## Reference Files
-- `references/decision-contract.md`: compact decision matrix rules and anti-token-waste policy.
+Run `--help` before the first invocation. The script formats the matrix; it does not choose the winner.
+
+## Reference
+
+`references/decision-contract.md` — field rules, tie-break, and what to omit.

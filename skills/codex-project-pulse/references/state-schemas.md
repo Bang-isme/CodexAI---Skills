@@ -1,319 +1,103 @@
 # State Schemas
 
-JSON schemas for all `.codex/pulse/` state files. These schemas define the persistent project state that powers the daily brief and autonomous decision-making.
+Field names for `.codex/pulse/`. Write only values the user gave or a command printed. Empty arrays stay empty. Recompute `metrics` from `stories` when you save. Do not type a metric that disagrees with the stories.
 
 ## sprint-state.json
 
-```json
-{
-  "sprint": {
-    "name": "Sprint 3",
-    "number": 3,
-    "goal": "Complete checkout and payment flow",
-    "start_date": "2026-04-14",
-    "end_date": "2026-04-25",
-    "status": "active"
-  },
+- `sprint`: `name`, `number`, `goal`, `start_date`, `end_date`, `status` (`active` or `closed`)
+- `stories[]`: `id`, `title`, `status`, `priority`, `points`, `owner`, `started_at`, `completed_at`, `verification`, `pr`, `blocked_by`, `blocked_since`, `notes`
+- `metrics`: `total_points`, `completed_points`, `stories_total`, `stories_done`, `stories_in_progress`, `stories_blocked`, `stories_todo`
+- `velocity_history[]`: `sprint`, `planned`, `delivered` from sprints the user closed
 
-  "stories": [
-    {
-      "id": "AUTH-003",
-      "title": "JWT refresh token rotation",
-      "status": "done",
-      "priority": "high",
-      "points": 3,
-      "owner": "@dev-a",
-      "started_at": "2026-04-14",
-      "completed_at": "2026-04-16",
-      "verification": "npm test -- --grep 'refresh token' → 5/5 pass",
-      "pr": "#42",
-      "notes": ""
-    },
-    {
-      "id": "PAY-001",
-      "title": "Stripe checkout integration",
-      "status": "blocked",
-      "priority": "critical",
-      "points": 5,
-      "owner": "@dev-b",
-      "started_at": "2026-04-17",
-      "completed_at": null,
-      "verification": null,
-      "pr": null,
-      "blocked_by": "Waiting for Stripe API key from team lead",
-      "blocked_since": "2026-04-18",
-      "notes": "UI ready, backend waiting on credentials"
-    },
-    {
-      "id": "CART-005",
-      "title": "Fix cart total rounding",
-      "status": "in_progress",
-      "priority": "medium",
-      "points": 2,
-      "owner": "@dev-a",
-      "started_at": "2026-04-20",
-      "completed_at": null,
-      "verification": null,
-      "pr": null,
-      "notes": "Rounding issue with 3+ decimal currencies"
-    }
-  ],
+`done` requires `verification` set to a command and result. `owner` stays empty when the user did not name one.
 
-  "metrics": {
-    "total_points": 21,
-    "completed_points": 8,
-    "stories_total": 7,
-    "stories_done": 3,
-    "stories_in_progress": 2,
-    "stories_blocked": 1,
-    "stories_todo": 1
-  },
+### Story status
 
-  "velocity_history": [
-    { "sprint": "Sprint 1", "planned": 15, "delivered": 13 },
-    { "sprint": "Sprint 2", "planned": 18, "delivered": 17 }
-  ]
-}
-```
+| Status | From | To |
+| --- | --- | --- |
+| `todo` | — | `in_progress` |
+| `in_progress` | `todo`, `blocked` | `in_review`, `blocked`, `done` |
+| `in_review` | `in_progress` | `in_progress`, `done` |
+| `blocked` | `in_progress`, `todo` | `in_progress` after the user confirms |
+| `done` | `in_review`, `in_progress` | — |
+| `carried_over` | any, at sprint close | — |
 
-### Story Status Values
+### Priority
 
-| Status | Meaning | Transitions From | Transitions To |
-|---|---|---|---|
-| `todo` | Not started, in sprint backlog | — | `in_progress` |
-| `in_progress` | Actively being worked on | `todo`, `blocked` | `in_review`, `blocked`, `done` |
-| `in_review` | PR created, waiting for review | `in_progress` | `in_progress` (changes requested), `done` |
-| `blocked` | Cannot proceed, external dependency | `in_progress`, `todo` | `in_progress` (unblocked) |
-| `done` | Completed and verified | `in_review`, `in_progress` | — |
-| `carried_over` | Not completed, moved to next sprint | any | — |
-
-### Priority Values
-
-| Priority | Score | Use When |
-|---|---|---|
-| `critical` | 100 | System broken, data loss, security vulnerability |
-| `high` | 70 | Sprint goal dependency, deadline-bound |
-| `medium` | 40 | Normal feature work |
-| `low` | 10 | Nice-to-have, cleanup, minor improvements |
+| Priority | Score | Use |
+| --- | --- | --- |
+| `critical` | 100 | Production broken, data loss, or an open security incident |
+| `high` | 70 | Sprint-goal dependency or a dated commitment |
+| `medium` | 40 | Committed sprint work |
+| `low` | 10 | Cleanup the user ranked last |
 
 ## priority-queue.json
 
-```json
-{
-  "generated_at": "2026-04-21T09:00:00Z",
-  "queue": [
-    {
-      "rank": 1,
-      "id": "PAY-001",
-      "title": "Unblock: Get Stripe API key",
-      "type": "unblock",
-      "score": 130,
-      "reason": "Critical priority + dependency blocker. PAY-002 and PAY-003 depend on this.",
-      "action": "Contact team lead for Stripe API key. If unavailable, create test-mode key.",
-      "estimated_effort": "15 min"
-    },
-    {
-      "rank": 2,
-      "id": "CART-005",
-      "title": "Continue: Fix cart rounding",
-      "type": "continue",
-      "score": 60,
-      "reason": "In progress for 1 day. Medium priority, no blockers.",
-      "action": "Complete rounding fix in src/utils/currency.ts. Write regression test.",
-      "estimated_effort": "2h"
-    },
-    {
-      "rank": 3,
-      "id": "ORDER-002",
-      "title": "Start: Order confirmation email",
-      "type": "start",
-      "score": 40,
-      "reason": "Next story in backlog. No dependencies.",
-      "action": "Set up Resend integration in src/services/email.ts.",
-      "estimated_effort": "4h"
-    }
-  ]
-}
-```
+- `generated_at`
+- `queue[]`: `rank`, `id`, `title`, `type`, `score`, `reason`, `action`
+- `override` when the user reordered: `timestamp`, `previous_order`, `new_order`, `reason`
 
-### Queue Entry Types
+| Type | Meaning |
+| --- | --- |
+| `unblock` | Remove a blocker before other work on that story |
+| `fix` | A failure a command in this session reported |
+| `continue` | Resume `in_progress` |
+| `start` | Begin `todo` |
+| `review` | `in_review` |
+| `quality` | Debt the user asked to schedule |
 
-| Type | Meaning | Icon |
-|---|---|---|
-| `unblock` | Remove a blocker — highest urgency | 🔴 |
-| `fix` | Fix a bug or quality issue | 🔴 |
-| `continue` | Resume in-progress work | 🟡 |
-| `start` | Begin new work item | 🟢 |
-| `review` | Review someone's PR or work | 🔵 |
-| `quality` | Address tech debt or quality regression | ⚪ |
+`reason` cites a field on the story, blocker, or milestone. `action` uses the text already stored, or asks the user.
 
 ## blockers.json
 
-```json
-{
-  "active_blockers": [
-    {
-      "id": "BLK-001",
-      "story_id": "PAY-001",
-      "description": "Waiting for Stripe API key from team lead",
-      "created_at": "2026-04-18T10:00:00Z",
-      "age_days": 3,
-      "owner": "@dev-b",
-      "escalation_contact": "@team-lead",
-      "category": "external",
-      "attempted_resolution": [
-        { "date": "2026-04-18", "action": "Messaged team lead on Slack" },
-        { "date": "2026-04-19", "action": "Followed up, no response" }
-      ],
-      "stale": true,
-      "impact": "Blocks PAY-002 and PAY-003 (8 story points total)"
-    }
-  ],
+- `active_blockers[]`: `id`, `story_id`, `description`, `created_at`, `age_days`, `owner`, `escalation_contact`, `category`, `attempted_resolution[]`, `stale`, `impact`
+- `resolved_blockers[]`: the same identity plus `resolved_at` and `resolution` after the user confirms
 
-  "resolved_blockers": [
-    {
-      "id": "BLK-000",
-      "story_id": "AUTH-003",
-      "description": "Redis not configured in dev environment",
-      "created_at": "2026-04-14T10:00:00Z",
-      "resolved_at": "2026-04-14T14:00:00Z",
-      "resolution": "Added Redis to docker-compose.yml"
-    }
-  ]
-}
-```
+| Category | Stale after |
+| --- | --- |
+| `external`, `dependency` | 2 days |
+| `technical`, `knowledge` | 1 day |
+| `infrastructure` | 4 hours |
 
-### Blocker Categories
-
-| Category | Meaning | Resolution Path |
-|---|---|---|
-| `external` | Waiting on external party (API key, access, approval) | Escalate to contact |
-| `technical` | Technical problem blocking progress | Debug or pair-program |
-| `knowledge` | Don't understand requirement or approach | Clarify with PO or architect |
-| `dependency` | Waiting on another story to complete | Reprioritize or parallelize |
-| `infrastructure` | CI, deploy, or environment issue | DevOps or self-fix |
-
-### Stale Detection
-
-A blocker becomes "stale" when:
-- Age > 2 days for `external` or `dependency`
-- Age > 1 day for `technical` or `knowledge`
-- Age > 4 hours for `infrastructure`
-
-Stale blockers get automatic escalation flag in daily brief.
+`age_days` is computed from `created_at`. A stale blocker is flagged in the brief. It is not assigned to a person the file does not name.
 
 ## risk-register.json
 
-```json
-{
-  "active_risks": [
-    {
-      "id": "RISK-001",
-      "description": "Payment integration may not complete before demo deadline",
-      "severity": "high",
-      "probability": "medium",
-      "impact": "Demo will show mock payment instead of real Stripe flow",
-      "mitigation": "Prepare mock payment fallback demo. Prioritize PAY-001 unblocking.",
-      "owner": "@dev-b",
-      "created_at": "2026-04-18",
-      "last_reviewed": "2026-04-21",
-      "related_stories": ["PAY-001", "PAY-002", "PAY-003"],
-      "status": "monitoring"
-    }
-  ],
-
-  "resolved_risks": []
-}
-```
-
-### Severity × Probability Matrix
-
-```
-              Probability
-              Low    Medium    High
-Severity  ┌────────┬──────────┬──────────┐
-  High    │ 🟡 Med │ 🔴 High  │ 🔴 Crit  │
-  Medium  │ 🟢 Low │ 🟡 Med   │ 🔴 High  │
-  Low     │ 🟢 Low │ 🟢 Low   │ 🟡 Med   │
-          └────────┴──────────┴──────────┘
-```
-
-### Risk Status Values
+- `active_risks[]` and `resolved_risks[]`: `id`, `description`, `severity` (`high`, `medium`, `low`), `probability` (`high`, `medium`, `low`), `impact`, `mitigation`, `owner`, `created_at`, `last_reviewed`, `related_stories`, `status`
 
 | Status | Meaning |
-|---|---|
-| `identified` | Newly logged, needs review |
-| `monitoring` | Actively tracked, mitigation in place |
-| `escalated` | Requires immediate attention |
-| `resolved` | No longer a risk |
-| `accepted` | Risk accepted with documented reasoning |
+| --- | --- |
+| `identified` | Logged, not yet reviewed |
+| `monitoring` | Mitigation is written down |
+| `escalated` | The user asked to raise it |
+| `resolved` | The user closed it |
+| `accepted` | The user accepted it and the reason is in `mitigation` |
+
+High severity with high probability is the item to mention first. Do not raise severity because a date is close. Closeness belongs on the milestone.
 
 ## milestones.json
 
-```json
-{
-  "milestones": [
-    {
-      "id": "MS-001",
-      "name": "Sprint 3 Demo",
-      "date": "2026-04-25",
-      "description": "Show checkout flow to stakeholders",
-      "status": "upcoming",
-      "days_remaining": 4,
-      "dependencies": ["PAY-001", "PAY-002", "CART-005"],
-      "readiness": "at_risk",
-      "readiness_reason": "PAY-001 blocked, 4 days remaining"
-    },
-    {
-      "id": "MS-002",
-      "name": "MVP Launch",
-      "date": "2026-05-15",
-      "description": "First public release",
-      "status": "upcoming",
-      "days_remaining": 24,
-      "dependencies": [],
-      "readiness": "on_track",
-      "readiness_reason": ""
-    }
-  ]
-}
-```
+- `milestones[]`: `id`, `name`, `date`, `description`, `status` (`upcoming`, `completed`, `missed`), `days_remaining`, `dependencies`, `readiness`, `readiness_reason`
 
-### Milestone Readiness Values
+| Readiness | When |
+| --- | --- |
+| `on_track` | Dependencies are not blocked and the date is more than 7 days away |
+| `at_risk` | A dependency is blocked or story progress is behind time |
+| `critical` | A dependency is blocked and the date is inside 3 days |
+| `completed` | The user said it shipped |
+| `missed` | The date is past and status is not `completed` |
 
-| Readiness | Condition | Icon |
-|---|---|---|
-| `on_track` | All dependencies progressing, time sufficient | 🟢 |
-| `at_risk` | Some dependencies blocked or behind schedule | 🟡 |
-| `critical` | Major dependency blocked, insufficient time | 🔴 |
-| `completed` | Milestone achieved | ✅ |
-| `missed` | Date passed, not completed | ❌ |
+| Days left | In the brief |
+| --- | --- |
+| More than 14 | Omit |
+| 7–14 | Mention |
+| 3–7 | Flag |
+| 0–3 | Urgent |
+| Negative | Overdue |
 
-### Deadline Proximity Alerts
+## Lifecycle
 
-| Days Remaining | Alert Level | Action |
-|---|---|---|
-| > 14 | None | Normal work |
-| 7-14 | 🟡 Mention | Include in brief |
-| 3-7 | 🟡 Flag | Prioritize related stories |
-| 1-3 | 🔴 Urgent | Escalate blockers, consider scope cut |
-| 0 | 🔴 Due today | Final push or scope decision |
-| < 0 | ❌ Overdue | Post-mortem trigger |
-
-## File Lifecycle
-
-```
-$sprint-init
-  → Creates sprint-state.json, priority-queue.json, blockers.json,
-    risk-register.json, milestones.json (empty/initial)
-
-$today / $pulse (daily)
-  → Reads all files → generates daily-brief.md
-
-$done / $wip / $block / $unblock (during day)
-  → Updates sprint-state.json + priority-queue.json + blockers.json
-
-$sprint-close
-  → Calculates velocity → archives to .codex/pulse/archive/sprint-N/
-  → Resets for next sprint
-```
+- `$sprint-init` creates the five files. Missing lists are `[]`.
+- `$today` reads files. It does not create them.
+- `$done`, `$wip`, `$block`, and `$unblock` update `sprint-state.json`, and the queue or blockers when that command changes them.
+- `$sprint-close` writes velocity, archives to `.codex/pulse/archive/sprint-N/`, and starts the next sprint only with the stories the user confirmed.

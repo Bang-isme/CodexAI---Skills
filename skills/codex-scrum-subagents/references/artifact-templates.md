@@ -1,6 +1,6 @@
 # Scrum Artifact Templates
 
-Use the bundled artifact templates when a ceremony should produce a repeatable output instead of free-form notes.
+Generate one artifact. Every `--field` value comes from the user or the repo. Do not invent a persona, points, or acceptance criteria. `--allow-placeholders` only when the user asked for a scaffold.
 
 ## Template Mapping
 
@@ -18,7 +18,7 @@ Use `scripts/generate_scrum_artifact.py` when you need a concrete markdown artif
 Example:
 
 ```bash
-python scripts/generate_scrum_artifact.py --template user-story --field title="Checkout address validation" --field persona="Store admin" --field need="Validate shipping input" --field outcome="Reject invalid checkout data before payment" --field acceptance_criteria="- invalid addresses block submission" --field notes="- QA covers edge cases" --output .codex/story.md
+python scripts/generate_scrum_artifact.py --template user-story --field title="<user title>" --field persona="<user persona>" --field need="<user need>" --field outcome="<user outcome>" --field acceptance_criteria="<criteria the user stated>" --output <path the user named>
 ```
 
 If you only want a scaffold, add `--allow-placeholders` explicitly.

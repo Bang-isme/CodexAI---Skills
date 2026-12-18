@@ -1,6 +1,6 @@
 # Scrum Ceremonies
 
-Use these playbooks to turn the installed subagents into a repeatable Scrum operating rhythm.
+Run one ceremony. Do not install the kit, invent points, or assign an owner the user did not name. Missing facts stay as questions.
 
 ## Ceremony Matrix
 

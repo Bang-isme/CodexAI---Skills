@@ -1,5 +1,7 @@
 # Pattern Learner Spec
 
+Any JSON below is a field shape. Report names and counts from the file the script wrote for this repo.
+
 ## Purpose
 
 Analyze project conventions and coding patterns, then write `.codex/project-profile.json` so AI can match the codebase style before generating new code.

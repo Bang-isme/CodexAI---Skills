@@ -1,51 +1,31 @@
 # Workflow: Debug
 
-Use this workflow for bug investigations and production issue resolution.
+Use for a wrong or flaky result. The cause is named before the patch. Follow `codex-systematic-debugging`.
 
-## Steps
+## Default
 
-1. Reproduce the issue with exact steps and expected vs actual behavior.
-2. Check feedback logs for similar recurring failure patterns.
-3. Analyze relevant code paths, run `reuse_map.py`, and apply the **Caller-Grep Rule** (`../../codex-reasoning-rigor/references/precision-ladder.md`) to inspect every caller of the broken function before editing.
-4. Walk the 6-Rung Precision Ladder and apply the minimal root-cause fix at the shared function (with a failing reproduction test first via `$tdd`).
-5. Run targeted tests/regression checks.
-6. Log feedback entry when AI-generated code contributed to the issue.
+1. Reproduce the symptom once. Record expected versus actual.
+2. Read the full error and the recent diff on that path.
+3. Grep every caller. Apply the Caller-Grep Rule in `../../codex-reasoning-rigor/references/precision-ladder.md` before editing a shared function.
+4. Write one failing reproduction via `$tdd`, then apply one fix at the source of the bad value.
+5. Rerun that test and report both outputs.
 
-## Exit Criteria
+## Deep
 
-- Root cause documented.
-- Reproduction no longer fails.
-- Regression path covered by tests or explicit verification steps.
-- Feedback log updated when applicable.
+Use when the bug is flaky, crosses a component boundary, or two guesses have already failed.
 
-## Common Pitfalls
+1. Trace the bad value backward with `../../codex-systematic-debugging/references/root-cause-tracing.md`. Log entry and exit at each boundary and run once.
+2. Test one hypothesis at a time. Discard it when the symptom stays.
+3. After three failed fixes, stop and question the design before another patch.
+4. Run `predict_impact.py` only if the fix starts touching modules you did not reproduce.
+5. Log feedback with `track_feedback.py` when generated code caused the bug.
 
-- Fixing symptoms without proving the root cause.
-- Not checking feedback logs for recurring bug patterns.
-- Skipping targeted regression testing after the fix.
-- Mixing multiple unrelated fixes in one debug cycle.
-- Ignoring environment or configuration drift when reproduction is inconsistent.
-- Closing the bug after a local-only check without verifying target runtime conditions.
+## Exit
 
-## Example Sequence
+- The cause is one sentence you can point at in the code.
+- The reproduction fails before the fix and passes after.
+- Callers of a changed signature were updated together.
 
-1. Reproduce the issue and document expected versus actual behavior.
-2. Check prior feedback signals:
-   `python "<SKILLS_ROOT>/codex-project-memory/scripts/track_feedback.py" --project-root . --aggregate`
-3. Analyze the code path and isolate the root cause before editing.
-4. Apply the minimal fix and run staged checks:
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/pre_commit_check.py" --project-root .`
-5. Run targeted tests only:
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/smart_test_selector.py" --project-root . --source staged`
-6. If AI-generated code caused the bug, log a feedback entry:
-   `python "<SKILLS_ROOT>/codex-project-memory/scripts/track_feedback.py" --project-root . --file <file> --ai-version <text> --user-fix <text> --category logic`
-7. If issue scope expands across modules, re-run impact advisory:
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/predict_impact.py" --project-root . --files "<changed-file-1>,<changed-file-2>" --depth 2`
+## Escalate
 
-## When to Escalate
-
-- Escalate to security review when debug findings expose auth, secret, or validation weaknesses.
-- Escalate to planning workflow when the fix requires multi-module refactor instead of targeted patching.
-- Request human review when reproduction is intermittent and cannot be stabilized with current evidence.
-- Escalate to review workflow when recurring failures persist after verified regression checks.
-- Escalate for release rollback discussion when production impact remains high after the patch.
+Auth, secret, or validation weakness: security review before more feature work. The fix wants a multi-module redesign: switch to planning. The symptom still will not reproduce: gather evidence, do not ship a guess. Production impact stays high after the verified patch: discuss rollback.

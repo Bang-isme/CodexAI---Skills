@@ -143,12 +143,27 @@ Out of scope:
 
 ## Cross-References
 
+- `codex-frontend-design/references/golden-ratio-grids.md` for desktop vs mobile golden ratio proportions (`61.8%` visual / `38.2%` thumb zone).
+- `codex-frontend-design/references/expressive-design-system.md` for expressive governing tests and cross-platform Material adaptation truth.
 - `performance-rules.md` for startup and runtime budget policies.
 - `testing-rules.md` for mobile unit, integration, and e2e strategy.
 - `security-rules.md` for auth, storage, and transport hardening.
 - `api-design-rules.md` for mobile-facing API contract stability.
 - `backend-rules.md` for sync-safe service and idempotency design.
 - `accessibility-rules.md` for assistive interaction requirements.
+
+## Adaptive Window Size Classes, Mobile Golden Ergonomics & Platform API Truth
+
+- **Window Size Classes (Design for App Bounds, Not Device Model):**
+  - `Compact (< 600dp/px)`: single-pane flow, bottom navigation or drawer, vertical golden allocation (**upper `61.8%` visual/comprehension anchor + lower `38.2%` one-handed thumb-arc action zone** respecting `env(safe-area-inset-*)` / system window insets).
+  - `Medium (600–839dp/px)`: navigation rail + comfortable centered reading measure or supporting grid.
+  - `Expanded (840–1199dp/px)`, `Large (1200–1599dp/px)`, `Extra-Large (>= 1600dp/px)`: List-Detail (`38.2% / 61.8%`) or multi-pane layout; never stretch a single phone column wall-to-wall across tablet/desktop screens.
+- **Mobile Ergonomics Floor:** Keep touch targets `>= 48×48dp` native (`>= 44×44px` web) with `>= 8px` target spacing, and keep body text `>= 16px/sp` with clean wrapping at `200%` text scaling.
+- **Foldable & Resize State Preservation:** Preserve selected item, scroll offset, keyboard focus, and unsaved form input across fold/unfold posture changes, multi-window resizing, and orientation switches.
+- **Platform API Truth:**
+  - **Android Jetpack Compose:** Verify exact `androidx.compose.material3` release version and `@ExperimentalMaterial3ExpressiveApi` opt-ins against the project's Gradle catalog; handle edge-to-edge `WindowInsets`.
+  - **Wear OS:** Require dedicated Wear Compose Material 3 artifacts and glanceable round-screen layouts; never port phone layouts or dependencies.
+  - **Flutter / React Native / SwiftUI:** Inspect `pubspec.yaml` / `package.json` / Xcode targets before recommending expressive widgets; adapt semantic color, type, shape, and motion tokens honestly without inventing APIs.
 
 ### Scenario Walkthroughs
 

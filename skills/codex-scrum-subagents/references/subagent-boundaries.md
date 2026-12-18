@@ -1,6 +1,6 @@
 # Subagent Boundaries
 
-Boundaries keep the Scrum kit useful. If roles blur, the kit becomes another generic assistant layer.
+One role owns the decision in front of you. Do not answer as every role in the same turn.
 
 ## Role Boundaries
 

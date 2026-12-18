@@ -1,6 +1,6 @@
 # Delivery Contracts
 
-Use these contracts so work can move cleanly from planning to implementation to release.
+Use these checks before calling a story ready or done. Fill the packet from the user or the repo. Leave unknown criteria as questions. Do not mark done without the verification line.
 
 ## Definition of Ready
 

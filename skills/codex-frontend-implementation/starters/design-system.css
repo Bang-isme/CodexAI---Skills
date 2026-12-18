@@ -1,6 +1,7 @@
-/* CodexAI v19.0.0 Starter Design System — 4 Frontend Craft Pillars */
+/* CodexAI v19.1.0 Starter Design System — 4 Craft Pillars + Expressive & Mobile/Desktop Proportions */
 :root {
-  /* Typography families (swap per brand; avoid generic defaults) */
+  color-scheme: light;
+  /* Placeholder families. If the product already has fonts, delete these. Do not import Fraunces to satisfy the starter. */
   --font-display: "Fraunces", "Iowan Old Style", serif;
   --font-sans: "Plus Jakarta Sans", "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -15,7 +16,7 @@
   --text-3xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.375rem);
   --text-hero: clamp(2.5rem, 1.5rem + 4.2vw, 4.25rem);
 
-  /* Pillar 3: OKLCH Tonal Surface Elevation, Hairline Borders & Top Specular Bevel */
+  /* Pillar 3: OKLCH Tonal Surface Elevation, Semantic Roles, Hairlines & Top Specular Bevel */
   --surface-0: oklch(0.985 0.008 85);
   --surface-1: oklch(0.968 0.009 85);
   --surface-2: oklch(0.945 0.01 85);
@@ -24,8 +25,15 @@
   --fg: oklch(0.2 0.02 85);
   --muted: oklch(0.46 0.018 85);
   --accent: oklch(0.54 0.14 40);
+  --on-accent: oklch(0.99 0.004 85);
+  --primary-container: oklch(0.91 0.045 40);
+  --on-primary-container: oklch(0.24 0.07 40);
+  --outline-variant: oklch(0.2 0.015 85 / 0.1);
   --border-hairline: oklch(0.2 0.015 85 / 0.08);
   --border-hairline-strong: oklch(0.2 0.015 85 / 0.15);
+  /* 8% hairline is a decorative divider, not an input edge or a focus ring. */
+  --border-control: oklch(0.42 0.02 85);
+  --focus-ring: oklch(0.42 0.14 40);
   --inner-bevel: inset 0 1px 0 oklch(1 0 0 / 0.72);
 
   /* Pillar 1: 8-Point Grid + Rounded Fibonacci Spatial Scale (8, 16, 24, 40, 64, 104) */
@@ -40,23 +48,52 @@
   --space-16: 4rem;     /* 64px (Fib 55 -> 64) */
   --space-26: 6.5rem;   /* 104px (Fib 89 -> 104) */
 
-  /* Pillar 4: Consistent 4pt/8pt Radius Scale + Concentric Helper */
+  /* Mobile-first Fibonacci step-up tokens (Compact < 600px -> Medium -> Expanded+) */
+  --page-gutter: var(--space-4);
+  --card-pad: var(--space-4);
+  --section-gap: var(--space-10);
+
+  /* Pillar 4: Consistent 4pt/8pt Radius Scale + State Morph Step */
   --radius-0: 0px;
   --radius-4: 0.25rem;
   --radius-8: 0.5rem;
+  --radius-12: 0.75rem;
   --radius-16: 1rem;
   --radius-24: 1.5rem;
   --radius-full: 9999px;
   --radius: var(--radius-8);
 
-  /* Pillar 3: Expo Out Easing & Zero-Layout-Shift Timing */
+  /* Pillar 3: Dual-Channel Motion (Spatial Precision/Spring vs Monotonic Effects) */
   --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-effects: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring-expressive: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077,
+    1.107 24.3%, 1.113 26.4%, 1.102 29.7%, 1.031 40.3%, 1.003 48.2%,
+    0.992 55.6%, 0.997 70%, 1
+  );
   --dur-micro: 160ms;
   --dur-ui: 240ms;
+  --dur-expressive: 320ms;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --page-gutter: var(--space-6);
+    --card-pad: var(--space-6);
+    --section-gap: var(--space-16);
+  }
+}
+
+@media (min-width: 840px) {
+  :root {
+    --page-gutter: var(--space-10);
+    --section-gap: var(--space-26);
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --surface-0: oklch(0.16 0.014 250);
     --surface-1: oklch(0.195 0.015 250);
     --surface-2: oklch(0.235 0.016 250);
@@ -64,41 +101,94 @@
     --bg: var(--surface-0);
     --fg: oklch(0.95 0.01 250);
     --muted: oklch(0.7 0.015 250);
+    --accent: oklch(0.74 0.14 55);
+    --on-accent: oklch(0.16 0.02 55);
+    --primary-container: oklch(0.3 0.065 55);
+    --on-primary-container: oklch(0.92 0.04 55);
+    --outline-variant: oklch(0.98 0.005 250 / 0.1);
     --border-hairline: oklch(0.98 0.005 250 / 0.08);
     --border-hairline-strong: oklch(0.98 0.005 250 / 0.16);
+    --border-control: oklch(0.78 0.02 250);
+    --focus-ring: oklch(0.78 0.13 55);
     --inner-bevel: inset 0 1px 0 oklch(1 0 0 / 0.09);
   }
 }
 
 html { color: var(--fg); background: var(--bg); font-family: var(--font-sans); }
+body { font-size: var(--text-base); line-height: 1.5; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; }
 .tabular-nums { font-variant-numeric: tabular-nums; }
+/* Do not put .trim-cap on Vietnamese text; diacritics sit outside the cap box. */
 .trim-cap { text-box-trim: trim-both; text-box-edge: cap alphabetic; }
 
-/* Pillar 1: Golden Section (61.8/38.2) & Phi Grid (38.2/23.6/38.2) */
+.control {
+  min-block-size: 2.75rem; /* 44px coarse target */
+  padding-inline: var(--space-4);
+  color: var(--fg);
+  background: var(--surface-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-8);
+}
+.control:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Pillar 1: Desktop Horizontal Golden Splits & Mobile Vertical Thumb Ergonomics */
 .layout-golden { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--space-10); }
 .layout-phi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.618fr) minmax(0, 1fr); gap: var(--space-6); }
+.layout-list-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .frame-golden { aspect-ratio: 1.618 / 1; }
+.frame-golden-portrait { aspect-ratio: 1 / 1.618; }
 .frame-16-10 { aspect-ratio: 16 / 10; }
 
-/* Pillar 3 & 4: Hairline Surface + Concentric Shell + Zero-Shift Hover */
+/* Mobile vertical golden proportion: 61.8% comprehension zone + 38.2% thumb action dock */
+.mobile-golden-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1.618fr) minmax(0, 1fr);
+  min-block-size: 100svh;
+  padding-inline: var(--page-gutter);
+  padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+/* Pillar 3 & 4: Hairline Surface + Concentric Shell + State Shape Morph */
 .surface-panel {
-  --panel-pad: var(--space-4);
+  --panel-pad: var(--card-pad);
   --inner-r: var(--radius-8);
   padding: var(--panel-pad);
   background: var(--surface-1);
   border: 1px solid var(--border-hairline);
   border-radius: calc(var(--inner-r) + var(--panel-pad));
   box-shadow: var(--inner-bevel);
-  transition: background-color var(--dur-micro) var(--ease-expo-out), border-color var(--dur-micro) var(--ease-expo-out);
+  transition: background-color var(--dur-micro) var(--ease-effects), border-color var(--dur-micro) var(--ease-effects);
 }
 .surface-panel:hover { background: var(--surface-2); border-color: var(--border-hairline-strong); }
 .surface-panel > .surface-inner { border-radius: var(--inner-r); }
 
-@media (max-width: 768px) {
+.shape-morph {
+  border-radius: var(--radius-full);
+  transition: border-radius var(--dur-expressive) var(--ease-spring-expressive),
+              background-color var(--dur-micro) var(--ease-effects);
+}
+.shape-morph:active,
+.shape-morph[aria-pressed="true"],
+.shape-morph[aria-selected="true"] {
+  border-radius: var(--radius-12);
+}
+
+@media (min-width: 840px) {
+  .layout-list-detail {
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1.618fr);
+  }
+}
+
+@media (max-width: 839px) {
   .layout-golden, .layout-phi { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

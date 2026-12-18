@@ -5,153 +5,51 @@ load_priority: on-demand
 ---
 
 ## TL;DR
-Lock task contract (goal/constraints/non-goals) → explore 2+ options → ground in repo artifacts → attach monitoring signals → validate output specificity. Never settle for generic "best practices" without concrete evidence.
+Replace a generic answer with a goal, one rejected alternative, one repo artifact or command, and one risk. `$rigor` and `$codex-reasoning-rigor` open the deep pass. The 6-rung change rule lives in [references/precision-ladder.md](references/precision-ladder.md).
 
 # Codex Reasoning Rigor
 
-## Overview
-
-Use this skill to turn vague or generic model behavior into explicit decision-making, repo-grounded evidence gathering, and output contracts that are concrete enough to verify.
-Activate it when the task is important enough that "sounds right" is not good enough.
-
 ## Activation
 
-Activate on explicit `$codex-reasoning-rigor` or `$rigor`.
+Activate on `$rigor`, `$codex-reasoning-rigor`, "don't be generic", "think harder", "go deeper", "make it specific", "show evidence", or "use the repo, not generic training data".
 
-Activate when the user says or implies:
+Also activate for an architecture or refactor choice with hidden risk, a review that must produce findings, a release plan, or output that has gone bland. Skip it for a definition, a conversion, or a one-line command.
 
-- "don't be generic"
-- "think harder" or "go deeper"
-- "make it specific"
-- "I need better workflow / monitoring / output quality"
-- "give me tradeoffs, not vague advice"
-- "show evidence"
-- "use the repo, not generic training data"
+## Default
 
-Also activate for:
+Before answering or editing, write four lines:
 
-- architecture or refactor decisions with hidden risk
-- reviews that need actionable findings instead of summaries
-- operational plans that need monitoring signals and stop/ship criteria
-- repeated tasks where model output has drifted or become bland
+- `goal` — the outcome that must change
+- `rejected` — the nearest alternative you will not do, and why
+- `evidence` — a real path, command, count, or diff
+- `risk` — what fails if the choice is wrong
 
-## Core Protocol
+Stop there when the task is a single change. Do not generate a brief, a monitoring program, or an editorial pass.
 
-Run this protocol before answering or implementing:
+## Deep
 
-### 1. Task Contract
+Use this when the default lines are not enough to choose, or the user asked for the full pass.
 
-Lock these fields explicitly:
+1. Lock `constraints`, `non_goals`, `evidence_required`, and `quality_bar` beside the goal.
+2. Compare at least two options that could both work here: why it fits, blast radius, failure mode, and the evidence that would reject it.
+3. Ground every recommendation in a file, command, or measured value. Rank proof with [references/evidence-ladder.md](references/evidence-ladder.md). Tier 1 ("best practice") cannot support a completion claim.
+4. If the change repeats or ships, add a monitoring loop from [references/monitoring-loops.md](references/monitoring-loops.md): signal, healthy, drift, action.
+5. Shape the deliverable with [references/output-contracts.md](references/output-contracts.md). A plan, review, or handoff also gets `$output-guard` and `$editorial-review` before it is called done.
+6. For a written brief, run `scripts/build_reasoning_brief.py`. The default mode requires the reasoning fields. Pass `--allow-placeholders` only when a scaffold was explicitly requested.
 
-- `goal`: what outcome must change
-- `constraints`: what cannot change
-- `non_goals`: what should stay out of scope
-- `evidence_required`: what proof would make the answer credible
-- `quality_bar`: what would make the output clearly non-generic
+Before adding code, walk [references/precision-ladder.md](references/precision-ladder.md): does it need to exist, can this repository already do it, is there a standard-library or native feature, is the dependency already installed, will one readable line do, or is the minimum complete edge-case handling required? Grep every caller before changing a signature. Do not cut trust-boundary validation, data-loss handling, security, accessibility, calibration, or an explanation the user asked for. A deliberate ceiling is a comment: `shortcut: <ceiling>, <when to upgrade>`.
 
-If the task is complex, generate a brief with `scripts/build_reasoning_brief.py`.
-By default the brief generator now requires those reasoning fields; use `--allow-placeholders` only when you intentionally want a scaffold.
+Session intensity (`off`, `lite`, `full`, `ultra`) is resolved by `precision_mode.py`. Do not restate or reinvent that state machine here.
 
-### 2. Decision Surface
+## Anti-generic rule
 
-Do not jump straight to one answer.
-Frame at least 2 options whenever the task has hidden tradeoffs.
+Do not end on "best practices", "ensure", "optimize", or "improve quality" unless the same sentence names an artifact, a command, a boundary, or a measured condition. Repair moves are in [references/anti-generic-patterns.md](references/anti-generic-patterns.md).
 
-For each option, compare:
-
-- why it could work here
-- cost or blast radius
-- failure modes
-- what evidence would confirm or reject it
-
-### 3. Repo Grounding
-
-Anchor the answer in concrete artifacts whenever possible:
-
-- real file paths
-- real commands
-- actual counts, versions, or dates
-- existing scripts, references, or templates
-- diffable outputs instead of abstract advice
-
-Use [references/evidence-ladder.md](references/evidence-ladder.md) to keep evidence quality high.
-
-### 4. Monitoring Lens
-
-Every serious workflow or recommendation should state:
-
-- what to watch
-- what "healthy" looks like
-- what drift or failure looks like
-- what to do next if the signal goes red
-
-Use [references/monitoring-loops.md](references/monitoring-loops.md) when the task affects delivery, release quality, or repeated execution.
-
-### 5. Output Contract
-
-Before finishing, make the output earn its credibility.
-Use [references/output-contracts.md](references/output-contracts.md) and check that the result includes:
-
-- the chosen path
-- evidence or commands that support it
-- risks or open questions
-- next steps or exit criteria
-
-## Anti-Generic Rules
-
-Never end at "best practices", "ensure", "optimize", "improve quality", or similar filler unless you immediately attach:
-
-- a named artifact
-- a concrete command
-- a specific file or boundary
-- a measurable condition
-- a reason this matters in this repo or workflow
-
-Use [references/anti-generic-patterns.md](references/anti-generic-patterns.md) when the answer starts sounding interchangeable with any other project.
-
-## Document Clarity and Token Economy
-
-When the user wants clearer writing, better Vietnamese output, or lower token overhead:
-
-- remove repeated framing and prompt restatement
-- prefer explicit labels over connective filler
-- keep each sentence semantically complete, even when the sentence is long
-- use concrete verbs, exact artifacts, and stable section ordering
-- treat mojibake or mixed-encoding output as a quality failure
-- stack `codex-document-writer` when the deliverable is a report, memo, guide, handoff, proposal, or formal document
-
-Use [references/document-clarity.md](references/document-clarity.md) for writing rules, Vietnamese labeling, and rendering-safe output patterns.
-
-## Working Pattern
-
-For medium or high-stakes work:
-
-1. Build a reasoning brief.
-2. Name the decision surface.
-3. Ground the answer in repo artifacts.
-4. State the monitoring loop.
-5. Run an output-quality pass with `$output-guard` before declaring the work complete.
-6. For plans, reviews, and handoffs, add an editorial pass with `$editorial-review` so the result reads like a human-made engineering deliverable instead of safe model prose.
-
-For plans, reviews, and handoffs, treat strict output validation as the default quality bar, not an optional extra.
-
-## Smallest Complete Change
-
-Before adding code, walk the [6-rung precision ladder](references/precision-ladder.md): does it need to exist, can this repository already do it, is there a standard-library or native feature, is the dependency already installed, will one readable line do, or is the minimum complete edge-case handling required?
-
-Grep every caller before changing a signature, and fix the shared function once. Keep trust-boundary validation, data-loss handling, security controls, accessibility, calibration, and explanations the user asked for. A `shortcut: <ceiling>, <when to upgrade>` comment is a documented ceiling, not a silent guess.
-
-Session intensity is `off`, `lite`, `full`, or `ultra` (default `full`). One-shot commands (`review`, `audit`, `debt`, `help`) do not replace that level. See the ladder reference for the state machine, compaction rule, and instruction filter.
+Clearer writing, Vietnamese labels, and lower token overhead use [references/document-clarity.md](references/document-clarity.md). A report, memo, guide, or formal document also loads `codex-document-writer`.
 
 ## Resources
 
-- `scripts/build_reasoning_brief.py`: generate a structured execution brief for complex, high-signal work.
-- `references/anti-generic-patterns.md`: common signs of generic output and concrete repair moves.
-- `references/document-clarity.md`: token economy, Vietnamese document structure, and mojibake-safe writing rules.
-- `references/evidence-ladder.md`: how to rank evidence from weak intuition to strong verification.
-- `references/precision-ladder.md`: 6-rung smallest-complete-change ladder, caller-grep rule, shortcut marker contract, never-cut carve-outs, and session mode state machine.
-- `references/monitoring-loops.md`: how to attach health signals and follow-up actions to workflows.
-- `references/output-contracts.md`: response shapes that push outputs toward specificity and accountability.
-- `assets/reasoning-brief-template.md`: markdown template used by the brief generator.
-- `assets/output-review-template.md`: template for reviewing whether a deliverable is specific, accountable, and editorially strong enough.
-- `assets/monitoring-checklist-template.md`: template for tracking healthy vs drifting workflow signals.
+- `scripts/build_reasoning_brief.py` — structured brief for the deep pass.
+- `references/precision-ladder.md` — smallest complete change, caller-grep, shortcut marker, never-cut list, session mode.
+- `references/evidence-ladder.md`, `output-contracts.md`, `monitoring-loops.md`, `anti-generic-patterns.md`, `document-clarity.md`.
+- `assets/reasoning-brief-template.md`, `output-review-template.md`, `monitoring-checklist-template.md` — templates the generator and the review pass already use.

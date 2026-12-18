@@ -1,205 +1,55 @@
 ---
 name: codex-branch-finisher
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work — guides completion of development work by presenting structured options for merge, PR, or cleanup
+description: Use when finished, tested implementation needs a user choice among merge, pull request, keep, or discard.
 load_priority: on-demand
 ---
 
 ## TL;DR
-Verify tests → Present 4 options (merge, PR, keep, discard) → Execute choice → Clean up worktree. Never leave work in limbo.
+Show the test result. If the user already chose a destination, honor just that choice. Otherwise offer the four options. Cleanup is separate and needs permission.
 
-# Finishing a Development Branch
+# Branch Finisher
 
-## Activation
+## When
+`$finish` or `$finish-branch`, after the user says implementation is complete. Do not merge, push, or delete because a gate or a plan reached its last checkbox.
 
-1. Activate on `$codex-branch-finisher`, `$finish`, or `$finish-branch`.
-2. Activate when all tasks in a plan are complete.
-3. Activate after `codex-subagent-execution` completes all tasks.
-4. Activate after `codex-execution-quality-gate` passes.
-5. Activate after `codex-workflow-autopilot` reaches `ship` mode.
+## 1. Tests
+Re-run the relevant project checks, including each affected stack. If none is available, report what you could not verify.
 
-**Announce at start:** "I'm using codex-branch-finisher to complete this work."
+Failures: quote the summary and stop. Do not offer merge or a PR.
 
-## The Iron Law
+## 2. Base branch
+`git merge-base HEAD main`, then `master` if that fails. If both exist or neither does, ask which base. Do not `git pull`. If the base is behind its remote, say so and wait.
 
-```
-NO COMPLETION WITHOUT TEST VERIFICATION
-NO OPEN-ENDED "WHAT NEXT?" — PRESENT STRUCTURED OPTIONS
-```
-
-## The Process
-
-### Step 1: Verify Tests
-
-**Before presenting options, verify tests pass:**
-
-```bash
-# Bash
-npm test  # or: cargo test / pytest / go test ./...
-```
-
-```powershell
-# PowerShell
-npm test  # or equivalent for your stack
-```
-
-**If tests fail:**
-```
-Tests failing (<N> failures). Must fix before completing:
-
-[Show failures]
-
-Cannot proceed with merge/PR until tests pass.
-```
-
-STOP. Do not proceed to Step 2.
-
-**If tests pass:** Continue to Step 2.
-
-### Step 2: Determine Base Branch
-
-```bash
-git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
-```
-
-```powershell
-git merge-base HEAD main 2>$null; if ($LASTEXITCODE -ne 0) { git merge-base HEAD master 2>$null }
-```
-
-Or ask: "This branch split from main — is that correct?"
-
-### Step 3: Present Options
-
-Present **exactly these 4 options** — no more, no less, no open-ended questions:
+## 3. Options
+One evidence line (command, result, branch, base), then exactly these four lines. Stop.
 
 ```
 Implementation complete. What would you like to do?
 
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
+1. Merge back to <base> locally
+2. Push and create a pull request
+3. Keep the branch as-is
 4. Discard this work
-
-Which option?
 ```
 
-**Don't add explanation** — keep options concise.
+## 4. After the user chooses
 
-### Step 4: Execute Choice
+1. **Merge.** Use the clean base checkout, `git merge <feature>`. On conflicts, stop. Re-run the same tests. Keep the branch and worktree unless cleanup was authorized.
+2. **Pull request.** `git push -u origin <feature>`, then `gh pr create`. Title and body come from `git log <base>..HEAD` and the test command result. Keep the branch and the worktree.
+3. **Keep.** Report the branch and the worktree path. Do not delete either.
+4. **Discard.** List the branch, the commits, and the worktree path. Continue only after the user replies with the exact word `discard`. Remove the clean linked worktree before deleting its branch.
 
-#### Option 1: Merge Locally
+Never force-push. Never `git branch -D` for options 1–3. If `git worktree remove` fails because the shell is inside the worktree, say so and give the path. Do not switch to a harder delete.
 
-```bash
-git checkout <base-branch>
-git pull
-git merge <feature-branch>
-<test command>                    # Verify on merged result
-git branch -d <feature-branch>   # Only after merge success
-```
+## Cleanup
 
-Then: Cleanup worktree (Step 5).
+Check `git worktree list --porcelain` and `git status --porcelain -uall` in the target. Never remove the main checkout or a dirty worktree. From outside the linked worktree, remove only the confirmed path without force. Stop on any error; only then may an authorized branch deletion proceed.
 
-#### Option 2: Push and Create PR
+| Option | Push | Delete branch | Remove worktree |
+| --- | --- | --- | --- |
+| 1. Merge | no | `git branch -d` after tests and permitted cleanup | only if authorized |
+| 2. Pull request | yes | no | no |
+| 3. Keep | no | no | no |
+| 4. Discard | no | `git branch -D` after `discard` | yes |
 
-```bash
-git push -u origin <feature-branch>
-gh pr create --title "<title>" --body "## Summary
-- <bullet 1>
-- <bullet 2>
-
-## Test Plan
-- [ ] All tests pass
-- [ ] Manual verification complete"
-```
-
-```powershell
-git push -u origin <feature-branch>
-gh pr create --title "<title>" --body "## Summary`n- <bullet 1>`n`n## Test Plan`n- [ ] All tests pass"
-```
-
-Then: Cleanup worktree (Step 5).
-
-#### Option 3: Keep As-Is
-
-Report: "Keeping branch `<name>`. Worktree preserved at `<path>`."
-
-**Don't cleanup worktree.**
-
-#### Option 4: Discard
-
-**Confirm first:**
-```
-This will permanently delete:
-- Branch <name>
-- All commits: <commit-list>
-- Worktree at <path>
-
-Type 'discard' to confirm.
-```
-
-Wait for **exact confirmation**. Then:
-
-```bash
-git checkout <base-branch>
-git branch -D <feature-branch>
-```
-
-Then: Cleanup worktree (Step 5).
-
-### Step 5: Cleanup Worktree
-
-**For Options 1, 2, 4:**
-
-Check if in worktree:
-```bash
-git worktree list | grep $(git branch --show-current)
-```
-
-```powershell
-git worktree list | Select-String (git branch --show-current)
-```
-
-If yes:
-```bash
-git worktree remove <worktree-path>
-```
-
-**For Option 3:** Keep worktree.
-
-## Quick Reference
-
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | ✓ | — | — | ✓ |
-| 2. Create PR | — | ✓ | ✓ | — |
-| 3. Keep as-is | — | — | ✓ | — |
-| 4. Discard | — | — | — | ✓ (force) |
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---------|-----|
-| Skipping test verification | Always verify tests before offering options |
-| Open-ended "What should I do?" | Present exactly 4 structured options |
-| Auto worktree cleanup | Only cleanup for Options 1 and 4 |
-| No confirmation for discard | Require typed "discard" confirmation |
-| Force-push without explicit request | Never force-push unless user explicitly asks |
-
-## Integration
-
-| Called By | When |
-| --- | --- |
-| `codex-subagent-execution` | After all tasks complete |
-| `codex-workflow-autopilot` | After `ship` mode completes |
-| `codex-execution-quality-gate` | After gate passes |
-| Direct invocation | `$finish` or `$finish-branch` |
-
-| Pairs With | Purpose |
-| --- | --- |
-| `codex-git-worktrees` | Cleans up worktree created by that skill |
-| `codex-verification-discipline` | Tests must PASS before presenting options |
-
-## Script Invocation Discipline
-
-1. When this workflow calls helper scripts from other skills, run `--help` first.
-2. Treat helper scripts as black-box tools and execute by contract before reading source.
-3. Read script source only when customization or bug-fixing is required.
+Helper scripts from other skills: `--help` first, then the contract. Read their source only to fix them.

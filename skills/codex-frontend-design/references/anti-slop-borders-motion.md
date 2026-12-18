@@ -2,6 +2,16 @@
 
 Replace heavy borders, muddy drop shadows, neon 4-side glows, and jumpy card scaling with architectural hairlines, tonal surface elevation, and tactile zero-layout-shift interactions.
 
+## Skip this pillar when
+
+A hairline at `6%–10%` opacity is a decorative divider. It is not an input border, a selected-row boundary, or a focus indicator.
+
+- A control edge that shows where the control is needs about **3:1** against the adjacent surface. If `--border-hairline` fails that, use a solid `--border-control` token.
+- Focus is `:focus-visible` with a `2px` ring at 3:1. A hover color shift is not a focus style. Do not remove outlines to keep the surface quiet.
+- Body text needs about **4.5:1**. Do not fade a price or an error to match a hairline.
+- `prefers-reduced-motion: reduce` means an instant state change. Skip the `2px–4px` micro-nudge, and do not animate the only copy that explains the control.
+- Top-edge `border-top` light is a bevel on a panel that already has a visible edge. An input still needs a full border the user can see.
+
 ---
 
 ## 1. Anti-Slop Borders & Surface Hierarchy
@@ -84,3 +94,26 @@ Replace sluggish CSS `ease` and cartoony spring/bounce overshoots with **Expo Ou
 ```
 
 Always honor `@media (prefers-reduced-motion: reduce)` with an instant, clear state transition (no broken mid-flight frames).
+
+---
+
+## 3. Dual-Channel Motion Architecture (Spatial vs. Effects) & Feedback Escalation
+
+Separating **where things move** from **how surfaces appear** creates responsive, natural UI without distracting bounce:
+
+### Two Distinct Motion Channels
+1. **Spatial Channel (Position, Size, Container Transform, Shape Morph):**
+   - For **Precision Workbenches (`operate` / `read`)**, use crisp exponential deceleration (`--ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1)`, `160–240ms`).
+   - For **Tactile & Expressive Surfaces (`experience` / consumer UI)**, use a calibrated, interruptible CSS `linear()` spring (`--ease-spring-expressive`) that settles smoothly without cartoony wobbling.
+   - **Interruptibility Rule:** Users must be able to reverse, tap through, or dismiss a spatial transition mid-flight without waiting for animation completion.
+2. **Effects Channel (Opacity, Background Tint, Color Shift, Blur):**
+   - Strictly monotonic with **zero overshoot**: `--ease-effects: cubic-bezier(0.2, 0, 0, 1)` (`120–220ms`). Never apply spring overshoot to opacity or color, which flashes past `1` or flickers.
+
+### Four-Level Feedback Escalation Hierarchy
+Select the least interruptive signal that makes state change clear:
+1. **Inline State:** inline field hint, validation error (`aria-describedby`), connection status.
+2. **Component State:** pressed scale/shape morph, selected tint, `aria-busy` inline progress.
+3. **Transient Message:** toast/snackbar with Undo for recoverable changes (never for critical info users must retain).
+4. **Modal Interruption:** reserved strictly for permissions, destructive confirmation, or blocking decisions.
+
+Never invent or copy platform-specific spring parameters (e.g., Jetpack Compose stiffness/damping tokens) and claim them as CSS defaults without explicit mapping.

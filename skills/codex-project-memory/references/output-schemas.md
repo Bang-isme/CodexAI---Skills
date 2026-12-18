@@ -1,5 +1,7 @@
 # Output Schemas
 
+Report CLI `status`, the written path, and up to three counts. Open this file only when a key you must report is missing. Do not paste artifact JSON into the reply.
+
 ## Output Contract
 
 Project-memory scripts have two output surfaces:

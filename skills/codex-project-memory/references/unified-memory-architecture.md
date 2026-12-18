@@ -11,7 +11,7 @@ To prevent context-window bloat and conflicting instructions during long-horizon
 | Tier | Layer Name | Canonical Artifacts | Owning Skill | Load Policy & Budget |
 | --- | --- | --- | --- | --- |
 | **Tier 1 (L0)** | **Routing & Active Execution State** | `.codex/profile.json`, `.codex/pulse/sprint-state.json`, latest `.codex/sessions/*.md` | `codex-runtime-hook`, `codex-project-pulse`, `codex-project-memory` | **Always inspect first** when present (~500–1,000 tokens). Identifies primary domain, active story/spec, pending ACs, and exact resume point. |
-| **Tier 2 (L1)** | **Macro Architecture & Tacit Index** | `.codex/context/genome.md`, `.codex/knowledge/INDEX.md` (`index.json`) | `codex-context-engine`, `codex-project-memory` | **Load at session start** for repo orientation (~1,500–2,500 tokens). Provides directory map, entrypoints, tacit conventions, risk hotspots, and verification commands. |
+| **Tier 2 (L1)** | **Macro Architecture & Tacit Index** | `.codex/context/genome.md`, `.codex/knowledge/INDEX.md` (`index.json`) | `codex-context-engine`, `codex-project-memory` | **Load on demand** when the task needs a repo map (unknown entry points, 50+ files, or `$genome`). Cap about 1,500–2,500 tokens. Skip it for a named one-file edit. |
 | **Tier 3 (L2)** | **Normative Contracts & Decisions** | `.codex/specs/<slug>/SPEC.md`, `DESIGN.md`, `.codex/design/surfaces/<slug>.md`, `.codex/decisions/*.md` | `codex-spec-driven-development`, `codex-design-md`, `codex-frontend-design`, `codex-project-memory` | **Load for the active feature/surface** (~1,000–2,500 tokens). Locks `AC-###`, `SILC-###` integration seams, `SEC-###`, visual tokens, and prior ADRs. |
 | **Tier 4 (L3)** | **Role Micro-Context** | `.codex/project-docs/{frontend,backend,devops,qa,admin}/*.md`, `.codex/context/modules/*.md` | `codex-role-docs`, `codex-context-engine` | **Load on-demand for the active specialist role only** (max 2–3 files per task). Never bulk-load all roles. |
 
@@ -26,13 +26,13 @@ When two artifacts appear to disagree, resolve conflicts using this strict autho
 3. **Human-Curated Role Docs (Tier 4):** `.codex/project-docs/<role>/*.md` and `.codex/profile.json`.
 4. **Generated Synthesis Artifacts (Tier 2):** `.codex/knowledge/INDEX.md`, `.codex/context/genome.md`, and `.codex/handoff.md`.
 
-**Hard Rule:** Never treat a generated Tier 2 summary (`genome.md` or `INDEX.md`) as overriding an explicit Tier 3 contract (`SPEC.md` or `DESIGN.md`). If Tier 2 is stale relative to git HEAD or the file tree (`memory_status.py` reports a staleness warning), regenerate Tier 2 with `generate_genome.py` or `build_knowledge_index.py`.
+**Hard Rule:** Never treat a generated Tier 2 summary (`genome.md` or `INDEX.md`) as overriding an explicit Tier 3 contract (`SPEC.md` or `DESIGN.md`). If Tier 2 is stale relative to git HEAD or the file tree (`memory_status.py` reports a staleness warning), say so. Regenerate with `generate_genome.py` or `build_knowledge_index.py` only when the user asked, or when the module-change write-back row applies.
 
 ---
 
 ## 3. Deterministic Write-Back Protocol (Before Handoff or Completion)
 
-Every non-trivial workflow (`$create`, `$prototype`, `$debug`, `$refactor`, `$deploy`, `$handoff`) must synchronize memory before claiming completion:
+Before handoff or completion of `$create`, `$prototype`, `$debug`, `$refactor`, `$deploy`, or `$handoff`, run only the row whose trigger happened. A read-only question writes nothing. Do not run the other rows:
 
 | Trigger Event in Workflow | Required Write-Back Action | Target Artifact |
 | --- | --- | --- |

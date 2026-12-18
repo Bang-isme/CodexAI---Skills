@@ -1,6 +1,6 @@
 # CodexAI Proprietary Frontend Craft Recipes
 
-Use these native CodexAI implementation recipes only when the approved UX contract or design brief calls for them. Every recipe prioritizes layout stability, zero-jank compositor transforms, perceptual OKLCH tokens, and full `prefers-reduced-motion` parity.
+Use these native CodexAI implementation recipes only when the approved UX contract or design brief calls for them. Read only the recipe for the named effect. A contrast, focus, or copy patch does not use this file. Do not stack elevation, masked text, and a micro-nudge on the same control. If a recipe border is quieter than about 3:1 and that edge shows where the control is, keep a stronger border and the focus ring. Every recipe still prioritizes layout stability, compositor transforms where they fit, and a `prefers-reduced-motion` state that shows the same content.
 
 ---
 
@@ -189,3 +189,128 @@ Suppress a spinner when the wait is under `150ms`. Once the spinner is shown, ho
 ### Pointer trails
 
 Pointer trails emit a sample by distance traveled. A stationary cursor never emits on a timer. If the pointer has not moved, the trail adds no point. Prefer the native cursor unless the brief gives the trail a product job.
+
+---
+
+## 7. Dual-Channel Physics Motion (Spatial Spring vs. Monotonic Effects)
+
+Separate spatial movement (position, transform, shape morph) from effect updates (opacity, tint, surface color) so springs never overshoot opacity:
+
+```css
+:root {
+  --ease-spring-expressive: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077,
+    1.107 24.3%, 1.113 26.4%, 1.102 29.7%, 1.031 40.3%, 1.003 48.2%,
+    0.992 55.6%, 0.997 70%, 1
+  );
+  --ease-effects: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.expressive-pill {
+  transition:
+    transform 320ms var(--ease-spring-expressive),
+    background-color 160ms var(--ease-effects),
+    color 160ms var(--ease-effects);
+}
+.expressive-pill:active {
+  transform: scale(0.96);
+}
+```
+
+---
+
+## 8. State-Driven Expressive Shape Morphing
+
+Signal pressed or active toggle states by shifting `border-radius` cleanly with zero bounding-box layout shift:
+
+```css
+.expressive-toggle {
+  min-block-size: 2.75rem; /* 44px coarse target */
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  transition:
+    border-radius 260ms var(--ease-spring-expressive),
+    background-color 160ms var(--ease-effects);
+}
+
+.expressive-toggle:active,
+.expressive-toggle[aria-pressed="true"] {
+  border-radius: 0.75rem; /* 12px square-rounded active cue */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expressive-toggle,
+  .expressive-pill {
+    transition: none;
+  }
+}
+```
+
+---
+
+## 9. Mobile Golden Thumb Dock + Desktop List-Detail & `@container` Golden Card
+
+Combine vertical mobile thumb-zone ergonomics (`61.8%` visual stage + `38.2%` bottom thumb dock inside `100svh` and `env(safe-area-inset-bottom)`) with desktop horizontal `1.618fr` / `1fr` list-detail proportions and `@container` intrinsic cards:
+
+```css
+.adaptive-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100svh;
+  gap: 1rem;
+  padding-inline: 1rem;
+  padding-block-end: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 840px) {
+  .adaptive-shell {
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1.618fr);
+    gap: 1.5rem;
+    padding-inline: 2.5rem;
+  }
+}
+
+.golden-card-container {
+  container-type: inline-size;
+}
+.golden-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@container (min-width: 420px) {
+  .golden-card {
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+}
+```
+
+---
+
+## 10. Progressive View Transitions & CSS Scroll-Driven Reveals
+
+Prefer native browser primitives before reaching for heavier animation libraries, and always preserve a designed still frame under reduced motion:
+
+```js
+export function runSafeViewTransition(updateDom) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
+    updateDom();
+    return;
+  }
+  document.startViewTransition(updateDom);
+}
+```
+
+```css
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progressive-reveal {
+      animation: codex-enter-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 35%;
+    }
+  }
+}
+```

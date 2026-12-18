@@ -1,122 +1,76 @@
 # Script Commands
 
-Canonical command paths are centralized in `skills/.system/REGISTRY.md`.
+Run `--help`, then the one command below. Canonical names also live in `skills/.system/REGISTRY.md`. Quote the script path. Do not run the list.
 
-## Execution Command
+`<SKILLS_ROOT>` is the `skills/` directory.
 
-### Decision Logger
+## decision_logger.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/decision_logger.py" --project-root <path> --title <slug> --decision <text> --alternatives <text> --reasoning <text> --context <text>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/decision_logger.py" --project-root <path> --title <slug> --decision <text> --alternatives <text> --reasoning <text> --context <text>`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/decision_logger.py" --project-root <path> --title <slug> --decision <text> --alternatives <text> --reasoning <text> --context <text>`
 
-### Context Handoff Generator
+## generate_handoff.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_handoff.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_handoff.py" --project-root <path>`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_handoff.py" --project-root <path>`
 
-### Session Summary Generator
+## generate_session_summary.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_session_summary.py" --project-root <path> --since last-session`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_session_summary.py" --project-root <path> --since last-session`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_session_summary.py" --project-root <path> --since last-session`
 
-After generation, complete the task-state and verification prompts in the Markdown before using it as a pause or handoff checkpoint.
+Use an ISO `--since` when `last-session` does not cover the task. Fill the Markdown prompts before the checkpoint is resumable. See `session-summary-spec.md`.
 
-### Changelog Generator
+## generate_changelog.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_changelog.py" --project-root <path> --since "30 days ago"`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_changelog.py" --project-root <path> --since "30 days ago"`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_changelog.py" --project-root <path> --since "30 days ago"`
 
-### Pattern Learner
+## analyze_patterns.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/analyze_patterns.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/analyze_patterns.py" --project-root <path>`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/analyze_patterns.py" --project-root <path>`
 
-### Feedback Tracker
+## track_feedback.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/track_feedback.py" --project-root <path> --file <file> --ai-version <text> --user-fix <text> --category <category>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/track_feedback.py" --project-root <path> --file <file> --ai-version <text> --user-fix <text> --category <category>`
-- Aggregate:
-  `python ".../track_feedback.py" --project-root <path> --aggregate`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/track_feedback.py" --project-root <path> --file <file> --ai-version <text> --user-fix <text> --category <category>`
 
-### Knowledge Graph Builder
+Aggregate: add `--aggregate`.
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_graph.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_graph.py" --project-root <path>`
-- Output:
-  `.codex/knowledge-graph.json` by default, including `code_index`, `entrypoints`, `external_dependencies`, `module_boundaries`, `api_routes`, `data_models`, `risk_signals`, `ai_context`, and `human_context`.
+## build_knowledge_graph.py
 
-### Knowledge Index
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_graph.py" --project-root <path>`
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_index.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_index.py" --project-root <path>`
-- Output:
-  `.codex/knowledge/index.json`, `.codex/knowledge/INDEX.md`, `.codex/knowledge/knowledge-graph.json`, and `.codex/knowledge/codebase-index.json`, all written atomically (temp file + rename). `index.json` carries `source.git_head` and `source.tree_fingerprint` for staleness checks.
-- Query:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_index.py" --project-root <path> --query "<terms>" --top-k 10`
-- Incremental:
-  On by default; unchanged files are reused by content hash. `--no-incremental` disables reuse, `--rebuild` discards the previous codebase index entirely.
-- Full flag list:
-  `--output-dir`, `--progress-file`, `--query`/`--top-k`, `--incremental`/`--no-incremental`, `--rebuild`, `--no-redaction`, `--format json|text`.
-- Scale controls:
-  Use traversal flags `--max-files` (1000), `--max-file-bytes` (256 KiB), `--max-total-bytes` (20 MiB), `--include`, `--exclude`, and `--follow-symlinks true|false` when building large projects. Hard-skipped directories include `.git`, `node_modules`, `dist`, `build`, `target`, `.venv`, `.codex`, `.codexai-backups`.
+Default file: `.codex/knowledge-graph.json`, including `code_index`, `entrypoints`, `external_dependencies`, `module_boundaries`, `api_routes`, `data_models`, `risk_signals`, `ai_context`, and `human_context`.
 
-### Memory Status Validator
+## build_knowledge_index.py
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/memory_status.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/memory_status.py" --project-root <path>`
-- CI strict (warnings fail the gate):
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/memory_status.py" --project-root <path> --strict`
-- Require standalone graph:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/memory_status.py" --project-root <path> --require-standalone-graph`
-- Verify file tree against the recorded fingerprint (slower; catches uncommitted changes):
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/memory_status.py" --project-root <path> --verify-tree`
-- Output:
-  JSON status (`pass`, `warn`, or `fail`) with `policy`, artifact checks, age staleness, `source` staleness (git HEAD vs `index.json.source.git_head`, optional tree fingerprint), and graph/codebase coherence. Coherence compares `code_index` to the LANGUAGE_REGISTRY subset of the indexer; `.md`/config extras are `expected_extras` (not warnings).
-- See also:
-  `references/ci-readiness.md`, `references/artifact-lifecycle-policy.md`, `references/project-memory-tools.json`
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/build_knowledge_index.py" --project-root <path>`
 
-### Project Genome Generator
+Writes `.codex/knowledge/index.json`, `INDEX.md`, `knowledge-graph.json`, and `codebase-index.json` atomically. `index.json` stores `source.git_head` and `source.tree_fingerprint`.
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_genome.py" --project-root <path>`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_genome.py" --project-root <path>`
-- Options:
-  `--depth auto|shallow|full` (default: auto), `--sections all|architecture,api,data,security,tests,file_map`, `--format md|json`. `genome.md` is regenerated on every run (`--force` is accepted for backward compatibility and has no extra effect); treat it as a generated artifact and keep human notes in role docs or decisions.
-- Output:
-  JSON summary + `.codex/context/genome.md` and optional `.codex/context/modules/*.md`
+- Query: `--query "<terms>" --top-k 10`
+- Incremental is the default. `--no-incremental` disables reuse. `--rebuild` discards the previous codebase index.
+- Other flags: `--output-dir`, `--progress-file`, `--no-redaction`, `--format json|text`
+- Scale: `--max-files` (1000), `--max-file-bytes` (256 KiB), `--max-total-bytes` (20 MiB), `--include`, `--exclude`, `--follow-symlinks true|false`
+- Hard-skipped directories include `.git`, `node_modules`, `dist`, `build`, `target`, `.venv`, `.codex`, `.codexai-backups`
 
-### auto_commit.py
+## memory_status.py
 
-- **Skill**: `codex-git-autopilot`
-- **Purpose**: Automated commit with CI gate + GPG signing
-- **Command**: `python auto_commit.py --project-root <dir> --files <file1> <file2>`
-- **Options**: `--dry-run`, `--skip-tests`, `--no-push`, `--setup-gpg`, `--message`, `--type`, `--scope`
-- **Output**: JSON with commit hash, push status, GPG status
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/memory_status.py" --project-root <path>`
 
-### Context Compactor
+- `--strict` fails on warnings (CI).
+- `--require-standalone-graph` requires `.codex/knowledge-graph.json` schema v2.
+- `--verify-tree` re-lists files and is slower.
+- JSON `status` is `pass`, `warn`, or `fail`. Coherence compares `code_index` to the language-registry subset. Extra `.md` and config files are `expected_extras`.
 
-- Windows:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/compact_context.py" --project-root <path> --max-age-days 90 --keep-latest 5`
-- macOS/Linux:
-  `python "<SKILLS_ROOT>/codex-project-memory/scripts/compact_context.py" --project-root <path> --max-age-days 90 --keep-latest 5`
-- Dry run:
-  `python ".../compact_context.py" --project-root <path> --dry-run`
+## generate_genome.py
+
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/generate_genome.py" --project-root <path>`
+
+`--depth auto|shallow|full` (default `auto`). `--sections all|architecture,api,data,security,tests,file_map`. `--format md|json`. Every run rewrites `genome.md`. `--force` has no extra effect. Human notes belong in role docs or decisions.
+
+## compact_context.py
+
+`python "<SKILLS_ROOT>/codex-project-memory/scripts/compact_context.py" --project-root <path> --max-age-days 90 --keep-latest 5`
+
+Run `--dry-run` first. Decisions are never deleted.
+
+## auto_commit.py
+
+Owned by `codex-git-autopilot`. Pass explicit `--files` and `--no-push` unless the user asked to push. See that skill. Do not use `--skip-tests` or `--setup-gpg` from here.

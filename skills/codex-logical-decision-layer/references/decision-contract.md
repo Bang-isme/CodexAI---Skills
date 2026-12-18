@@ -12,9 +12,12 @@ The decision layer prevents shallow single-path answers and overthinking. It doe
 - Verification: exact command or observable signal.
 - Recommendation: one chosen direction with a reason.
 
-## Anti-Token-Waste Policy
-- No "million ideas" lists.
+## Tie-break
+If two options still match the goal, pick the one that is easier to undo. Name the single observation that would make you pick the other. Do not add a fifth option to escape the tie.
+
+## Anti-token-waste policy
+- No unbounded idea lists. Stop at four options.
 - No generic best-practice paragraphs.
 - No repeated framing.
 - No hidden chain-of-thought transcript.
-- Prefer one compact table plus a recommendation.
+- One table, one recommendation, one verification command, one stop condition.

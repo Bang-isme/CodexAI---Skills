@@ -35,3 +35,41 @@ If the source has no media query, container query, or framework responsive class
 ## Touch and pointer
 
 Hit targets on primary actions meet ~44px on the mobile plan. Hover-only instructions are duplicated for touch.
+
+---
+
+## Adaptive Window Size Classes & Navigation Morphing
+
+Design for the live app window and available container width rather than device model assumptions:
+
+| Window Class | Width Range | Layout Pattern | Navigation Strategy |
+| --- | --- | --- | --- |
+| **Compact** | `< 600px` | Single-Pane (`61.8%` visual + `38.2%` thumb action dock) | Bottom navigation bar or modal sheet/drawer |
+| **Medium** | `600px–839px` | Centered column (`<= 68ch–720px`) or dual-card grid | Compact Navigation Rail (`72–88px`) or collapsible drawer |
+| **Expanded** | `840px–1199px` | List-Detail (`38.2% / 61.8%`) or Supporting Pane | Persistent Navigation Rail or standard drawer |
+| **Large** | `1200px–1599px` | Multi-Pane Workbench / Golden Split (`1.618fr / 1fr`) | Persistent drawer/sidebar + top context bar |
+| **Extra-Large** | `>= 1600px` | Capped container (`1280–1440px`) + optional right inspector | Persistent sidebar + auxiliary context pane |
+
+## Canonical Adaptive Patterns
+
+- **Single-Pane:** Sequential flows, compact viewports, or focused tasks where a second pane adds noise.
+- **List-Detail:** Split navigation list (`38.2%`) and detail canvas (`61.8%`) on `>= 840px`; on Compact (`< 600px`), drill into detail with a clear return path and preserve list selection on resize.
+- **Supporting Pane:** Contextual filters, inspector, or live summary adjacent to the main canvas without crowding primary work.
+
+## Foldables, Resizing & State Preservation
+
+- Use `svh` / `dvh` and `env(safe-area-inset-*)` so mobile URL bars, notches, hinges, and system bars never obscure controls or drift scroll progress.
+- Preserve active selection, scroll position, keyboard focus, and unsaved form input smoothly across window resize, posture/fold transitions, and orientation switches.
+
+## 8-Scenario Adaptive Verification Matrix
+
+| Scenario | Pass Criterion |
+| --- | --- |
+| **Compact (`320–599px`)** | Zero clipped controls, horizontal overflow, or unreachable primary actions |
+| **Medium (`600–839px`)** | Comfortable line measure; navigation clarity preserved |
+| **Expanded+ (`>= 840px`)** | Extra width improves multi-pane structure instead of stretching lines wall-to-wall |
+| **Resized window** | Smooth transition across breakpoints without losing user state or input |
+| **Fold / posture change** | Hinge/safe-area respected; focus and active selection survive |
+| **Mobile landscape (`844×390`)** | Essential CTAs and reading content remain visible without `100vh` clipping |
+| **200% zoom / large text** | Text wraps and containers expand vertically without control overlap |
+| **Keyboard / pointer** | Logical Tab order, visible `:focus-visible`, and full non-hover touch parity |

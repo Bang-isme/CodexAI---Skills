@@ -1,5 +1,5 @@
 {
-  "version": "19.0.0",
+  "version": "19.1.0",
   "skills": [
     "codex-master-instructions",
     "codex-intent-context-analyzer",
@@ -120,12 +120,12 @@
   },
   "load_order": {
     "always": [
-      "codex-master-instructions",
-      "codex-intent-context-analyzer",
-      "codex-context-engine",
-      "codex-verification-discipline"
+      "codex-master-instructions"
     ],
     "on-demand": [
+      "codex-intent-context-analyzer",
+      "codex-context-engine",
+      "codex-verification-discipline",
       "codex-plan-writer",
       "codex-workflow-autopilot",
       "codex-reasoning-rigor",

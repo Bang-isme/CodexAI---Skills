@@ -28,8 +28,9 @@ python "<SKILLS_ROOT>/codex-design-md/scripts/design_contract.py" spec
 
 ## Recommended Workflow
 
-1. `doctor` before first use in a new environment
-2. `scaffold` if the repo has no `DESIGN.md`
-3. `lint` before code generation that depends on the contract
-4. `diff` in review flows when tokens or rationale changed
-5. `export` when engineering needs Tailwind or DTCG output
+Run `--help` once per session, then only the command you need. Skip `doctor` when `scaffold` or `lint` already runs.
+
+1. `scaffold` if the repo has no `DESIGN.md` and a durable contract is warranted. Do not scaffold a one-off color tweak.
+2. `lint` before code generation that depends on the contract
+3. `diff` in review flows when tokens or rationale changed
+4. `export` when engineering needs Tailwind or DTCG output

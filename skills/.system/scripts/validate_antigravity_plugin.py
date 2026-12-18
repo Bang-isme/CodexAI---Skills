@@ -12,13 +12,21 @@ from pathlib import Path
 from typing import Any
 
 
-STRICT_SKILL_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+STRICT_SKILL_KEYS = {
+    "name",
+    "description",
+    "license",
+    "compatibility",
+    "metadata",
+    "allowed-tools",
+    "disable-model-invocation",
+}
 DOCUMENTED_TOOLS = {
     "view_file",
     "replace_file_content",
     "run_command",
     "grep_search",
-    "glob_search",
+    "find_by_name",
 }
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n?", re.DOTALL)
 RULE_CHAR_LIMIT = 12000
@@ -66,6 +74,7 @@ def validate_package(package_dir: Path) -> dict[str, Any]:
 
     skill_files = list((package_dir / "skills").glob("*/SKILL.md")) if (package_dir / "skills").exists() else []
     bad_skills = []
+    explicit_issues: list[str] = []
     for path in skill_files:
         text = path.read_text(encoding="utf-8")
         data = parse_frontmatter(text)
@@ -75,7 +84,24 @@ def validate_package(package_dir: Path) -> dict[str, Any]:
             bad_skills.append(path.as_posix())
         if unexpected and any(key in {"trigger", "loads", "version"} for key in unexpected):
             bad_skills.append(path.as_posix())
-    add(checks, "skill_frontmatter", "pass" if not bad_skills else "fail", "strict Agent Skills fields" if not bad_skills else ", ".join(bad_skills[:8]))
+        explicit = data.get("disable-model-invocation", "").lower() == "true"
+        if path.parent.name.startswith("workflow-"):
+            body = text.split("---", 2)[-1]
+            if not explicit:
+                explicit_issues.append(f"{path.parent.name}:model-invocable")
+            if "## " not in body:
+                explicit_issues.append(f"{path.parent.name}:missing-workflow-body")
+        elif explicit:
+            explicit_issues.append(f"{path.parent.name}:canonical-hidden")
+    add(checks, "skill_frontmatter", "pass" if skill_files and not bad_skills else "fail", "strict Agent Skills fields" if not bad_skills else ", ".join(bad_skills[:8]))
+    add(
+        checks,
+        "explicit_workflows",
+        "pass" if not explicit_issues else "fail",
+        "workflow aliases stay explicit; canonical skills stay discoverable"
+        if not explicit_issues
+        else ", ".join(explicit_issues[:8]),
+    )
 
     agent_files = list((package_dir / "agents").glob("*/agent.md"))
     add(checks, "agents_present", "pass" if agent_files else "fail", f"{len(agent_files)} agent.md files")

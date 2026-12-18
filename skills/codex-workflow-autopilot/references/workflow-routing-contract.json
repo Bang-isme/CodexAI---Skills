@@ -57,7 +57,6 @@
       "signals": [
         "backlog",
         "user story",
-        "acceptance criteria",
         "refinement",
         "sprint planning",
         "sprint backlog",
@@ -106,5 +105,16 @@
   "execution_model": {
     "default": "sequential",
     "subagents": "available when native Codex custom agents are installed and explicitly selected"
+  },
+  "depth_policy": {
+    "default": "lean",
+    "lean": "Read the files the request names, grep callers before a signature or shared-function change, make the smallest complete change, and verify that claim. Do not open a spec, worktree, SILC seam, or memory write-back for a one-concern change.",
+    "deep_triggers": [
+      "prototype, MVP, fullstack, from scratch, or a change that crosses frontend and backend or data",
+      "architecture or more than 10 files",
+      "explicit $prototype, $spec, $sdd, $worktree, or $check-full",
+      "flaky or unreproduced bug, or three failed fixes",
+      "a Scrum ceremony alias or release-readiness request"
+    ]
   }
 }

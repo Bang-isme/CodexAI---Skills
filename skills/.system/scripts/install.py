@@ -98,7 +98,7 @@ def run_install_host(
         target = install_cursor_native.resolve_target(native_scope if native_scope != "project" else "repo", str(repo_root or ""), "")
         if apply:
             target.mkdir(parents=True, exist_ok=True)
-        payload = install_cursor_native.install(skills_root, target, dry_run=dry_run, repo_root=repo_root)
+        payload = install_cursor_native.install(skills_root, target, dry_run=dry_run)
     else:
         plugin_root = plugin_root_from_skills(skills_root)
         args = [
@@ -126,12 +126,14 @@ def run_install_host(
         target = expected_skills_root(host, scope, repo_root)
 
     bridge = None
-    if repo_root is not None and scope == "repo":
+    if (repo_root is not None and scope == "repo" and host != "antigravity"
+            and payload.get("status") not in {"fail", "error"}):
         bridge = init_agents_md.build_payload(repo_root, "merge", dry_run=dry_run, target=BRIDGE_BY_HOST[host])
     payload["host"] = host
     payload["scope"] = scope
     payload["native_scope"] = native_scope
     payload["skills_target"] = str(target)
+    payload["activation"] = activation_mode(host, scope)
     if bridge:
         payload["bridge"] = bridge
     return payload
@@ -160,13 +162,19 @@ def plugin_source_root(host: str, repo_root: Path | None) -> Path | None:
     return skills_root
 
 
+def activation_mode(host: str, scope: str) -> str:
+    if host == "antigravity":
+        return "plugin-rule"
+    return "project-bridge" if scope == "repo" else "catalog-only"
+
+
 def doctor_host(host: str, scope: str, repo_root: Path | None) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     skills_target = None
     try:
         skills_target = expected_skills_root(host, scope, repo_root)
         exists = skills_target.exists()
-        source_root = None if exists else plugin_source_root(host, repo_root)
+        source_root = None if exists or scope == "user" else plugin_source_root(host, repo_root)
         if exists:
             checks.append({"name": "skills_root", "status": "pass", "detail": str(skills_target)})
             skill_md = skills_target / "codex-master-instructions" / "SKILL.md"
@@ -188,27 +196,45 @@ def doctor_host(host: str, scope: str, repo_root: Path | None) -> dict[str, Any]
                 "detail": str(skill_md),
             }
         )
+        base = skill_md.parents[1]
+        source = default_source_root()
+        expected = json.loads((source / ".system/manifest.json").read_text(encoding="utf-8"))
+        missing = [name for name in expected["skills"] if not (base / name / "SKILL.md").is_file()]
+        checks.append({"name": "catalog", "status": "fail" if missing else "pass",
+                       "missing": missing, "expected": len(expected["skills"])})
+        version_file = base / "VERSION"
+        installed = version_file.read_text(encoding="utf-8").strip() if version_file.is_file() else None
+        checks.append({"name": "version", "status": "pass" if installed == expected["version"] else "warn",
+                       "installed": installed, "expected": expected["version"]})
     except Exception as exc:
         checks.append({"name": "skills_root", "status": "fail", "detail": str(exc)})
 
     bridge_path = expected_bridge_path(host, repo_root)
-    if scope == "user":
+    if host == "antigravity" and skills_target:
+        package = skills_target
+        if not package.exists() and repo_root and scope == "repo":
+            package = repo_root / "antigravity"
+        rule = package / "rules/AGENTS.md"
+        checks.append({"name": "core_bridge", "status": "pass" if rule.is_file() else "fail", "detail": str(rule)})
+        for rel in ("hooks.json", "scripts/session_start.py", "scripts/pre_tool_use.py"):
+            checks.append({"name": rel, "status": "pass" if (package / rel).is_file() else "fail", "detail": str(package / rel)})
+    elif scope == "user":
         checks.append({"name": "core_bridge", "status": "skipped", "detail": "user-scope install does not write a project bridge"})
     elif bridge_path is not None:
-        present = bridge_path.exists() and render_core_rules.START_MARKER in bridge_path.read_text(encoding="utf-8", errors="replace")
+        body = bridge_path.read_text(encoding="utf-8", errors="replace") if bridge_path.is_file() else ""
+        present = (body.count(render_core_rules.START_MARKER) == body.count(render_core_rules.END_MARKER) == 1
+                   and body.index(render_core_rules.START_MARKER) < body.index(render_core_rules.END_MARKER))
         checks.append({"name": "core_bridge", "status": "pass" if present else "fail", "detail": str(bridge_path)})
     else:
         checks.append({"name": "core_bridge", "status": "warn", "detail": "pass --repo-root to verify the host bridge file"})
 
-    if host == "claude" and repo_root is not None:
+    if host == "claude" and repo_root is not None and scope == "repo":
         hook_path = repo_root / "hooks" / "hooks.json"
-        if not hook_path.exists():
-            hook_path = plugin_root_from_skills(default_source_root()) / "hooks" / "hooks.json"
         checks.append({"name": "session_hook", "status": "pass" if hook_path.exists() else "warn", "detail": str(hook_path)})
-    if host == "codex" and repo_root is not None:
+    if host == "codex" and repo_root is not None and scope == "repo":
         hook_path = repo_root / ".codex" / "hooks.json"
         checks.append({"name": "session_hook", "status": "pass" if hook_path.exists() else "warn", "detail": str(hook_path)})
-    if host == "cursor" and repo_root is not None:
+    if host == "cursor" and repo_root is not None and scope == "repo":
         rule_path = repo_root / ".cursor" / "rules" / "codexai-core.mdc"
         checks.append({"name": "cursor_rule", "status": "pass" if rule_path.exists() else "fail", "detail": str(rule_path)})
 
@@ -217,6 +243,7 @@ def doctor_host(host: str, scope: str, repo_root: Path | None) -> dict[str, Any]
     return {
         "host": host,
         "scope": scope,
+        "activation": activation_mode(host, scope),
         "skills_target": str(skills_target) if skills_target else "",
         "status": "fail" if failed else ("warn" if warned else "pass"),
         "checks": checks,
@@ -282,7 +309,7 @@ def main() -> int:
     if args.format == "text":
         print(f"{payload['status']}: {payload.get('command')} hosts={len(payload.get('hosts', []))}")
         for item in payload.get("hosts", []):
-            print(f"- {item.get('host')}: {item.get('status')} {item.get('skills_target') or item.get('path') or ''}")
+            print(f"- {item.get('host')}: {item.get('status')} {item.get('activation')} {item.get('skills_target') or ''}")
     else:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0 if payload.get("status") in {"pass", "warn", "dry_run"} else 1

@@ -371,6 +371,27 @@
       "surface_mode": "persuade",
       "design_mode": "fast",
       "must_include_skills": ["codex-frontend-design", "codex-frontend-implementation", "codex-visual-quality-gate"]
+    },
+    {
+      "prompt": "Thiết kế giao diện mobile và desktop theo tỉ lệ vàng và Material Expressive",
+      "intent": "build",
+      "suggested_agent": "design-lead",
+      "workflow": "create",
+      "must_include_skills": ["codex-frontend-design", "codex-frontend-implementation", "codex-visual-quality-gate"]
+    },
+    {
+      "prompt": "Create an expressive UI creative design system with Material 3 Expressive tokens",
+      "intent": "build",
+      "suggested_agent": "design-lead",
+      "workflow": "create",
+      "must_include_skills": ["codex-frontend-design", "codex-frontend-implementation", "codex-visual-quality-gate"]
+    },
+    {
+      "prompt": "Thiết kế motion design và micro-interaction cho trải nghiệm trang sản phẩm",
+      "intent": "build",
+      "suggested_agent": "design-lead",
+      "workflow": "create",
+      "must_include_skills": ["codex-frontend-design", "codex-frontend-implementation", "codex-visual-quality-gate"]
     }
   ]
 }

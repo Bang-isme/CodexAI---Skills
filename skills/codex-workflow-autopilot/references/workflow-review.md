@@ -1,35 +1,33 @@
 # Workflow: Review
 
-Use this workflow for technical review, risk assessment, and codebase quality evaluation. Follow the **4-Part Finding Contract** in `../../codex-domain-specialist/references/code-review.md`.
+Use for a technical review of a diff or a risk decision. Findings follow the 4-part contract in `../../codex-domain-specialist/references/code-review.md`.
 
-## Steps
+## Default
 
-1. Run `tech_debt_scan.py` and `shortcut_ledger.py` for structural debt and documented `shortcut:` ceilings.
-2. Run `quality_trend.py --report` and `security_scan.py` for historical quality direction and security exposure.
-3. Inspect the changed code AND grep its callers (`Caller-Grep Rule`) across functional, security, and maintainability dimensions.
-4. Structure the review report using the **4-Part Finding Contract**:
-   - Priority order: `Correct -> Safe -> Holds at expected load -> Tested -> Fast -> Lean`.
-   - Declare `Assumed Load: <number>` and `Not Checked / Out of Scope`.
-   - Group findings into `Must-Fix`, `Should-Fix`, and `Nice-to-Have` (omit empty groups; number continuously `1..N`).
-   - Provide all 4 parts for every finding: `What it is (file:line)`, `The problem (concrete failing input/case)`, `The smallest fix`, and `What happens if skipped`.
-   - Exclude `shortcut: <ceiling>, <when to upgrade>` markers whose ceiling exceeds `Assumed Load`.
-5. Validate the written review with `finding_contract.py`, `output_guard.py`, and `editorial_review.py` (or `run_gate.py --deliverable-kind review --output-file <review.md>`).
+1. Read the changed lines and grep their callers.
+2. Report only issues that change correctness, safety, or the ability to ship.
+3. For each finding give all four parts: what it is (`file:line`), the concrete failing input, the smallest fix, and what happens if it is skipped.
+4. Group into `Must-Fix`, `Should-Fix`, and `Nice-to-Have`. Omit empty groups. Number continuously from 1.
+5. State `Assumed Load: <number>` and `Not Checked / Out of Scope`.
+6. Do not flag a `shortcut: <ceiling>, <when to upgrade>` marker whose ceiling is above the assumed load.
 
-## Exit Criteria
+Priority of attention: Correct, Safe, Holds at expected load, Tested, Fast, Lean.
 
-- Findings are numbered continuously across `Must-Fix`, `Should-Fix`, and `Nice-to-Have` with a concrete trigger case for each.
-- `finding_contract.py` passes with 0 contract errors and 0 fabricated savings claims.
-- Immediate `Must-Fix` blockers are clearly separated from `Should-Fix` and `Nice-to-Have` items.
+## Deep
 
-## Example Sequence
+Use for a release review, a security-sensitive diff, or an explicit audit.
 
-1. Run technical debt and shortcut ledger scans:
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/tech_debt_scan.py" --project-root .`
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/shortcut_ledger.py" --project-root .`
-2. Run security scan and trend report:
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/security_scan.py" --project-root .`
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/quality_trend.py" --project-root . --report --days 30`
-3. Draft the review report following `code-review.md` (`Must-Fix` / `Should-Fix` / `Nice-to-Have`, 4 parts per finding, `Assumed Load`, `Not Checked / Out of Scope`).
-4. Validate the review report contract:
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/finding_contract.py" --file review.md --format json`
-   `python "<SKILLS_ROOT>/codex-execution-quality-gate/scripts/run_gate.py" --project-root . --deliverable-kind review --output-file review.md`
+1. Run `tech_debt_scan.py` and `shortcut_ledger.py`.
+2. Run `security_scan.py`. Add `quality_trend.py --report` when history is part of the question.
+3. Validate the written review with `finding_contract.py` and `run_gate.py --deliverable-kind review --output-file <review.md>`.
+4. Require 0 contract errors and 0 fabricated savings claims before calling the review done.
+
+## Exit
+
+- Every finding has a trigger case and a smallest fix.
+- `Must-Fix` items are separated from the rest.
+- The review names what was not checked.
+
+## Escalate
+
+A `Must-Fix` crosses auth or data loss: stop the ship path. The diff's blast radius is wider than the review request: say so and review the callers before approving.

@@ -6,7 +6,9 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +32,11 @@ def parse_args() -> argparse.Namespace:
         description="Install CodexAI Antigravity native plugin. Dry-run by default. Resolves hook paths at install time."
     )
     parser.add_argument("--plugin-root", default="", help="CodexAI repo root")
-    parser.add_argument("--package-dir", default="", help="Built package directory; built on the fly if omitted")
+    parser.add_argument(
+        "--package-dir",
+        default="",
+        help="Prebuilt package directory. Used as-is and never overwritten. Omit to build a fresh temporary package.",
+    )
     parser.add_argument("--project-root", default="", help="Workspace root for workspace plugin install")
     parser.add_argument("--scope", choices=("workspace", "user"), default="workspace")
     parser.add_argument("--surface", choices=("ide", "cli", "both"), default="both")
@@ -107,18 +113,20 @@ def resolve_hooks(dest: Path, apply: bool) -> dict[str, Any]:
 
 def ensure_package(plugin_root: Path, package_dir: Path, apply: bool) -> dict[str, Any]:
     script = Path(__file__).resolve().parent / "build_antigravity_plugin.py"
-    if package_dir.exists() and (package_dir / "plugin.json").exists():
-        return {"status": "reused", "output": str(package_dir)}
     args = [sys.executable, str(script), "--plugin-root", str(plugin_root), "--output", str(package_dir), "--format", "json"]
     if apply:
         args.append("--apply")
-    result = __import__("subprocess").run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    result = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     try:
         payload = json.loads(result.stdout)
     except json.JSONDecodeError:
         payload = {"status": "error", "stdout": result.stdout[-1000:], "stderr": result.stderr[-1000:]}
     payload["exit_code"] = result.returncode
     return payload
+
+
+def _build_succeeded(payload: dict[str, Any]) -> bool:
+    return payload.get("status") in {"generated", "dry_run", "prebuilt"} and payload.get("exit_code", 0) in (0, None)
 
 
 def install(source: Path, targets: list[Path], apply: bool, uninstall: bool) -> dict[str, Any]:
@@ -151,6 +159,22 @@ def install(source: Path, targets: list[Path], apply: bool, uninstall: bool) -> 
     }
 
 
+def _print_payload(payload: dict[str, Any], fmt: str) -> int:
+    if fmt == "text":
+        print(f"{payload['status']}: targets={len(payload.get('results') or [])}")
+    else:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0 if payload.get("status") in {"pass", "dry_run"} else 1
+
+
+def _fail(payload: dict[str, Any], fmt: str) -> int:
+    if fmt == "text":
+        print(f"fail: {payload.get('message') or payload.get('status')}")
+    else:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 1
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -158,26 +182,63 @@ def main() -> int:
     try:
         plugin_root = Path(args.plugin_root).expanduser().resolve() if args.plugin_root else default_plugin_root()
         project_root = Path(args.project_root).expanduser().resolve() if args.project_root else Path.cwd().resolve()
-        package_dir = Path(args.package_dir).expanduser().resolve() if args.package_dir else plugin_root / "dist" / "antigravity-plugin"
-        build_payload = {"status": "skipped"}
-        if not args.uninstall:
-            build_payload = ensure_package(plugin_root, package_dir, apply=bool(args.apply) or package_dir.exists())
-            if args.apply and not (package_dir / "plugin.json").exists():
-                build_payload = ensure_package(plugin_root, package_dir, apply=True)
         targets = resolve_targets(args.scope, args.surface, project_root)
-        payload = install(package_dir, targets, apply=bool(args.apply), uninstall=bool(args.uninstall))
+        if args.uninstall:
+            source = Path(args.package_dir).expanduser().resolve() if args.package_dir else plugin_root
+            payload = install(source, targets, apply=bool(args.apply), uninstall=True)
+            payload["build"] = {"status": "skipped"}
+            payload["scope"] = args.scope
+            payload["surface"] = args.surface
+            return _print_payload(payload, args.format)
+
+        if args.package_dir:
+            package_dir = Path(args.package_dir).expanduser().resolve()
+            build_payload = {"status": "prebuilt", "output": str(package_dir), "exit_code": 0}
+            if args.apply and not (package_dir / "plugin.json").is_file():
+                return _fail(
+                    {
+                        "status": "fail",
+                        "build": build_payload,
+                        "scope": args.scope,
+                        "surface": args.surface,
+                        "message": "prebuilt package is missing plugin.json",
+                    },
+                    args.format,
+                )
+            payload = install(package_dir, targets, apply=bool(args.apply), uninstall=False)
+        else:
+            with tempfile.TemporaryDirectory(prefix="codexai-agy-build-") as tmp:
+                package_dir = Path(tmp) / "antigravity-plugin"
+                build_payload = ensure_package(plugin_root, package_dir, apply=bool(args.apply))
+                if not _build_succeeded(build_payload):
+                    return _fail(
+                        {
+                            "status": "fail",
+                            "build": build_payload,
+                            "scope": args.scope,
+                            "surface": args.surface,
+                            "message": build_payload.get("message") or "antigravity package build failed",
+                        },
+                        args.format,
+                    )
+                if args.apply and not (package_dir / "plugin.json").is_file():
+                    return _fail(
+                        {
+                            "status": "fail",
+                            "build": build_payload,
+                            "scope": args.scope,
+                            "surface": args.surface,
+                            "message": "antigravity package build did not write plugin.json",
+                        },
+                        args.format,
+                    )
+                payload = install(package_dir, targets, apply=bool(args.apply), uninstall=False)
         payload["build"] = build_payload
         payload["scope"] = args.scope
         payload["surface"] = args.surface
     except Exception as exc:
-        payload = {"status": "error", "message": str(exc)}
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return 1
-    if args.format == "text":
-        print(f"{payload['status']}: targets={len(payload.get('results') or [])}")
-    else:
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-    return 0 if payload.get("status") in {"pass", "dry_run"} else 1
+        return _fail({"status": "error", "message": str(exc)}, args.format)
+    return _print_payload(payload, args.format)
 
 
 if __name__ == "__main__":

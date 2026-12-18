@@ -101,3 +101,29 @@ The native `lint` command validates structure and token references:
 - Keep the contract short but normative. Put tokens in YAML and only rationale in markdown.
 - Use `codex-frontend-design` references to choose palette and typography inputs before filling the contract.
 - Treat contract diffs as design changes that deserve review, not as passive documentation churn.
+
+## Minimal contract
+
+A one-off button or contrast change does not get a file. When a contract is warranted, tokens are exact:
+
+```yaml
+version: alpha
+name: Atlas
+description: Billing console
+colors:
+  primary: "#1F6B4A"
+  fg: "#1A1C1E"
+  surface: "#F7F6F3"
+typography:
+  body:
+    fontFamily: "IBM Plex Sans"
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  md: 8px
+spacing:
+  sm: 8px
+```
+
+"Calm forest green" is not a token. Lint fails when `colors` exists and `primary` is missing. Do not copy a phi grid or an 8% hairline into the contract for a dense form. Record an input border that holds about 3:1, and say that under `Do's and Don'ts`.

@@ -23,7 +23,7 @@ Do not force `DESIGN.md` for a tiny one-off tweak where no persistent design con
 ## Pack-Specific Workflow
 
 1. Use `codex-frontend-design` to choose a palette, typography pair, and layout language.
-2. Run `design_contract.py scaffold` to create `DESIGN.md`.
+2. Run `design_contract.py scaffold` only when `DESIGN.md` is missing and the identity must persist. Skip it for a one-off tweak.
 3. Replace scaffold defaults with the chosen tokens and rationale.
 4. Run `design_contract.py lint DESIGN.md`.
 5. Keep the contract under version control and review `diff` output for regressions.

@@ -43,11 +43,13 @@ If it has a clear job and survives these checks, keep it. If no product job can 
 
 ## 3. The 12-Point AI Slop & Gimmick Rejection Matrix
 
-Flag and eliminate these 12 recurring AI UI/UX slop and gimmick clusters whenever they appear without explicit product justification:
+Flag and eliminate these 12 recurring AI UI/UX slop and gimmick clusters whenever they appear without explicit product justification.
+
+Equal columns are not automatically row 1. Three pricing tiers with the same role, a comparison table, and a settings form should stay even. A missing focus ring or body text under 4.5:1 is a defect even when the layout is original. Skipping a phi grid or an 8% hairline is not slop. An 8% hairline that is the only edge of an input fails the contrast check (about 3:1), so replace the edge, not the layout.
 
 | # | Slop / Gimmick Pattern | Why It Fails Users | Required Engineering Replacement |
 | --- | --- | --- | --- |
-| 1 | **Bento / 3-Equal-Card Soup** | Wrapping every feature or metric in identical 3-column rounded cards erases hierarchy | Use asymmetric spans (`7:5`, `8:4`), open divider rows, or a primary focal showcase + compact list |
+| 1 | **Bento / 3-Equal-Card Soup** | Wrapping every feature or metric in identical 3-column rounded cards erases hierarchy | Use asymmetric spans (`7:5`, `8:4`) when one item is primary. Keep equal columns when the items have the same job, such as three priced tiers |
 | 2 | **AI Neon Dark-Mode Cliché** | Defaulting to `#080c14` dark background with purple/cyan/indigo glowing blobs on utility or business products | Use product-appropriate light or calibrated dark OKLCH surfaces with tinted neutrals |
 | 3 | **Icon-in-a-Rounded-Box Above Every Heading** | Decorative badge + icon box + bold title + 2-line gray text repeated endlessly | Let typographic scale, numbering (`01`, `02`), or real product UI artifacts carry the structure |
 | 4 | **Decorative Gradient Text on Headings/Metrics** | `background-clip: text` gradients reduce legibility and scream "template generator" | Use high-contrast solid ink tokens and strong display typography |

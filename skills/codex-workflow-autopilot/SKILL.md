@@ -5,238 +5,79 @@ load_priority: on-demand
 ---
 
 ## TL;DR
-Route tasks by complexity: complex -> Thinking Partner + Devil's Advocate, teaching -> Teaching Mode + explain_code.py, simple -> direct execution. Map intent to workflow (build/fix/review/debug/docs). Use BMAD 4-phase for complex. Always end with Phase X quality gate.
+Pick lean or deep from `references/workflow-routing-contract.json`, then run that path. Lean reads the named files, greps callers, makes the smallest complete change, and verifies the claim. Deep runs only the chain the trigger names, including `SILC-###` when a seam is crossed. A clear request is already authorized.
 
 # Workflow Autopilot
 
 ## Activation
 
-1. Activate after intent analysis. Wait for user input only when `needs_confirmation` is true under `references/workflow-routing-contract.json`.
-2. Activate on explicit `$codex-workflow-autopilot` or `$route`.
-3. Activate teaching mode on `$teach`, "explain", or "walk me through".
-4. Activate Scrum overlay on backlog, story, sprint, review, retrospective, release-readiness, or shorthand commands such as `$sprint-plan`, `$story-ready-check`, `$retro`, and `$release-readiness`.
-5. Activate reasoning rigor on `$codex-reasoning-rigor`, `$rigor`, "don't be generic", "go deeper", "make it specific", or "use the repo, not generic advice".
-6. Activate on alias triggers: `$plan`, `$debug`, `$create`, `$prototype`, `$review`, `$deploy`, `$handoff`, `$refactor`.
-7. When activated via alias, load the corresponding `.workflows/<name>.md` file before executing the flow.
-8. Activate brainstorm mode on `$brainstorm`, "brainstorm", "think through options", or "explore approaches".
-9. Activate review-feedback routing on `$review-feedback`, "address review feedback", or "respond to code review".
-10. Route "prototype", "MVP", "fullstack", "from scratch", or "build whole app" to `$prototype` and require `codex-spec-driven-development` before implementation.
-11. Activate project pulse on `$today`, `$pulse`, `$daily`, `$status`, `$brief`, "hôm nay thế nào?", "what's next?", "what should I work on?", or "project status". Route to `codex-project-pulse`.
+Activate on `$route` or `$codex-workflow-autopilot`, and on `$plan`, `$debug`, `$create`, `$prototype`, `$review`, `$deploy`, `$handoff`, `$refactor`, `$brainstorm`, `$teach`, `$review-feedback`, `$today`, `$pulse`, `$daily`, `$status`, and `$brief`.
 
-## Behavioral Protocol Decision Tree
+Wait only when `needs_confirmation` is true under `references/workflow-routing-contract.json`. For a workflow alias use the matching outline in `../.workflows/` or the host's `workflow-*` entry. Open the extended reference only if needed. `depth_policy` wins over a long outline. A review or diagnosis alone never authorizes a change.
 
-```
-Agent context loaded?
-    |- Yes -> apply agent behavioral rules + file_ownership boundaries
-    |   `- Then route to the matching workflow mode or alias file
-    |
-    `- No -> fallback to existing keyword-based mode detection
-        |
-        `- Task complexity?
-            |- Complex (architecture/design/multi-file) -> activate Thinking Partner mode
-            |   `- Before presenting solution -> activate Devil's Advocate mode
-            |
-            |- Teaching request -> activate Teaching Mode + explain_code.py
-            |
-            `- Simple (single file fix) -> direct execution
-```
+Scrum aliases `$scrum-install`, `$scrum-update`, `$sprint-plan`, `$story-ready-check`, `$story-delivery`, `$retro`, and `$release-readiness`, and the ceremony signals in `overlays.scrum.signals`, load `references/workflow-scrum.md` on top of the engineering path. They do not replace it. The words "acceptance criteria" or "MVP" alone do not start the overlay.
 
-## Behavioral Modes
+`$today`, `$pulse`, `$daily`, `$status`, `$brief`, "what's next?", and "project status" route to `codex-project-pulse`.
 
-| Signals | Mode | Behavior |
+## Default
+
+Use lean when the scope is one concern, the files are named or obvious, and no deep trigger below is present.
+
+| Intent | Lean steps | Exit |
 | --- | --- | --- |
-| what if, ideas, options | brainstorm | ask clarifying questions and present alternatives, no code |
-| think with me, compare options, help me decide | thinking-partner | co-think with tradeoff-first framing and explicit decision criteria |
-| build, create, implement | implement | execute quickly with production-focused output, enforce TDD |
-| prototype, MVP, fullstack, from scratch | prototype | run `$hook` -> `$init-profile` if needed -> `$genome`/`$init-docs` -> `$spec` -> `$plan` -> implementation -> `$check-full` |
-| test first, TDD, red-green, failing test | tdd | enforce RED-GREEN-REFACTOR cycle via `$tdd`, no production code without failing test |
-| error, bug, broken | debug | 4-phase systematic debugging via `$root-cause`: root cause → pattern → hypothesis → fix |
-| review, audit, check | review | inspect and report findings by severity |
-| challenge this, poke holes, red team, counterargument | devils-advocate | stress-test assumptions, expose risks, and propose mitigations |
-| explain, teach, learn | teach | explain progressively with examples |
-| deploy, release, ship | ship | prioritize stability and complete checks |
+| build / `$create` | Read the files and their callers. Implement. Verify the behavior. | The proving command passed |
+| fix / `$debug` | `$root-cause`, one failing test, one fix at the shared function | The original symptom fails before the fix and passes after |
+| review / `$review` | Read the diff, grep callers, report findings by severity | Each finding has a file and a failing case |
+| docs | Update the docs this change made stale and check those links | The changed pages match the code |
+| plan / `$plan` | Write the plan with `codex-plan-writer` | A plan-only request stops here |
+| refactor | Keep behavior, update every caller, rerun the existing tests | Tests still pass without asserting the new structure |
 
-## Scrum Overlay Trigger
+`$brainstorm` and "explore approaches" stop at options. No code. `$teach` and "walk me through" load `references/teaching-mode-spec.md` and may call `scripts/explain_code.py`. `$review-feedback` loads `codex-subagent-execution` reception rules before editing.
 
-Trigger Scrum overlay when the request mentions:
+Scope: small is 1-3 files, medium is 4-10, large is architectural or more than 10. Small work does not open a worktree, a spec, or a memory write-back.
 
-- backlog, user story, acceptance criteria, refinement
-- sprint planning, sprint backlog, sprint goal, daily scrum
-- sprint review, retrospective, release readiness
-- product owner, scrum master, cross-functional handoff
-- Scrum shorthand aliases such as `$scrum-install`, `$scrum-update`, `$sprint-plan`, `$story-ready-check`, `$story-delivery`, `$retro`, and `$release-readiness`
+## Deep
 
-Load and apply: `references/workflow-scrum.md`.
-Keep the routing contract in sync with `references/workflow-routing-contract.json`.
+Switch to deep for a prototype, MVP, fullstack app, from-scratch app, architecture change, more than 10 files, flaky or unreproduced bug, third failed fix, Scrum ceremony, or an explicit `$prototype`, `$spec`, `$sdd`, `$worktree`, or `$check-full`. A mechanical rename alone does not require a spec.
 
-Rules:
-
-- keep the base workflow (`build`, `fix`, `debug`, `review`, or `deploy`) for the actual engineering work
-- add a Scrum coordination layer when the request depends on ceremony output or multi-role handoffs
-- recommend `codex-scrum-subagents` when the project needs a local `.agent` kit for repeatable role briefs and workflows
-- if a story is not ready, route back to refinement instead of coding immediately
-
-## Reasoning Rigor Trigger
-
-Trigger this overlay when the user asks for:
-
-- deeper thinking or stronger tradeoffs
-- less generic output
-- more evidence, monitoring, or explicit risks
-- repo-grounded recommendations instead of generic best practices
-
-Load and apply: `codex-reasoning-rigor`.
-
-Rules:
-
-- force a task contract before solutioning
-- compare at least 2 options when tradeoffs are non-trivial
-- add evidence, risks, and next-step contract to the output
-- recommend `$output-guard` before finalizing high-stakes written deliverables
-
-## Thinking-Partner Trigger
-
-Trigger this mode when user asks for collaborative reasoning rather than immediate implementation.
-
-- Signal examples: "think with me", "compare options", "which approach is better", "help me decide".
-- Load and apply: `references/thinking-partner-mode.md`.
-- Ask focused clarifying questions before proposing workflow.
-- Present option matrix with tradeoffs, risks, and recommended path.
-- Convert selected path back to workflow steps and exit criteria.
-
-## Devil's Advocate Trigger
-
-Trigger this mode when user asks for challenge, risk probing, or plan hardening.
-
-- Signal examples: "be critical", "find blind spots", "red team this plan", "play devil's advocate".
-- Load and apply: `references/devils-advocate-mode.md`.
-- Attack assumptions explicitly and rank findings by impact/likelihood.
-- Provide mitigation actions and clear stop/ship criteria.
-- Return to normal workflow mode only after key risks are addressed or explicitly accepted.
-
-## Teaching Mode Trigger
-
-Trigger this mode when user asks to understand project code, not to modify it.
-
-- Signal examples: `$teach`, "explain this", "teach me", "how does this work", "walk me through".
-- Load and apply: `references/teaching-mode-spec.md`.
-- Prefer project-specific explanation over generic language/framework theory.
-- Use `scripts/explain_code.py` as optional context helper for functions/imports/imported-by mapping.
-- Output in four layers: what, how, why, connections, then gotchas.
-- Keep scope tight to user request (function/file/module) and avoid unnecessary full-file dumps.
-
-## Intent to Workflow
-
-| Intent | Steps | Exit Criteria |
+| Trigger | Chain | Exit |
 | --- | --- | --- |
-| build | 4-Tier Memory Read → analyze → plan ($plan) → isolate ($worktree) → TDD + SILC seam implement ($tdd) → test → gate → Memory Write-Back | tests pass, TDD & SILC seams verified, gate pass, memory synced |
-| prototype | preflight ($hook) -> 4-Tier Memory/profile/docs -> spec ($spec with `AC-###` + `SILC-###`) -> plan ($plan) -> TDD + SILC seam implementation -> role-doc/knowledge write-back -> full gate | spec & SILC contracts exist, acceptance criteria pass, full gate pass or advisory warnings listed |
-| fix | systematic debug ($root-cause) → trace across component boundaries → regression test ($tdd) → fix → gate → Memory Write-Back | root cause found, regression test pass, gate pass |
-| review | inspect → verify spec/SILC contract & code quality → categorize findings → recommend actions | findings documented with severity |
-| debug | systematic debug ($root-cause) → Phase 1-4 → test → gate | verified fix with evidence, gate pass |
-| docs | scope change → update docs/role-docs → verify links/accuracy → gate | docs updated and verified |
+| prototype / MVP / fullstack / from scratch | `$hook`, then `$spec` with `AC-###` and `SILC-###`, then `$plan`, TDD plus seam checks, `$check-full`, memory write-back | Spec exists, seams verified, full gate result recorded |
+| architecture or more than 10 files | BMAD: analysis, plan, solutioning, implementation. `$worktree` when isolation is needed. `$sdd` only when tasks do not share files | Gate result, or a listed blocker |
+| cross-module seam | Lock `SILC-###` (route, DTO, error envelope, schema, or UI state) and implement Contract, then Producer, then Consumer | The consumer agrees with the producer |
+| bug, flaky, or three failed fixes | Four-phase `$root-cause` in `references/workflow-debug.md` | Cause named before the next patch |
+| Scrum ceremony | `references/workflow-scrum.md` plus the base workflow | Ceremony output exists; an unready story is not coded |
+| release / `$deploy` | `references/workflow-deploy.md` | Critical findings are clear or the ship is blocked |
+| reasoning demand (`$rigor`, "don't be generic", "use the repo") | `codex-reasoning-rigor` | The answer names an artifact and a rejected alternative |
 
-## Scrum Ceremony Routing
+For an implementation request, a plan is internal: continue within the authorized scope. Pause only for a new material decision or a risk the confirmation policy names. Do not walk Phase 3 as a permission step.
 
-| Scrum Signal | Suggested Ceremony | Base Workflow | Recommended Roles |
-| --- | --- | --- | --- |
-| vague backlog item, user story, acceptance criteria | backlog refinement | build | product-owner -> scrum-master |
-| sprint planning, sprint goal, forecast | sprint planning | build | scrum-master -> product-owner -> delivery leads |
-| blocker, dependency, daily sync | daily scrum | debug | scrum-master |
-| ready story in sprint | story delivery | build or fix | scrum-orchestrator + delivery roles + qa-engineer |
-| sprint demo, stakeholder feedback | sprint review | review | product-owner + scrum-master + qa-engineer |
-| process issue, improvement experiment | retrospective | review | scrum-master + squad |
-| ship decision, rollback, release gate | release readiness | deploy | scrum-master + qa-engineer + security-engineer + devops-engineer |
+Thinking-partner signals ("think with me", "help me decide") load `references/thinking-partner-mode.md`. Devil's-advocate signals ("red team", "poke holes") load `references/devils-advocate-mode.md`. Both return to the chosen workflow after the decision.
 
-## BMAD for Complex Requests
+## Modes
 
-Use BMAD when intent analysis marks `complexity: complex`.
-
-### Phase 1: Analysis (no code)
-
-- use the requirements and constraints stated by the user; ask only about material gaps without a safe default
-- inspect existing patterns
-- capture key decisions
-
-### Phase 2: Planning (no code)
-
-- create plan via `$codex-plan-writer` or `$plan`
-- define task-level input/output/verify
-
-If the user asked only for a plan, present it and stop before implementation. For an implementation request, continue through solutioning and implementation within the authorized scope when no material decision remains open. Pause only when the shared confirmation policy requires a new decision or authorization.
-
-### Phase 3: Solutioning & SILC Contract Lock (no code)
-
-- finalize architecture, data flow, and **System Integration Contracts (`SILC-###`)** across FE ↔ BE ↔ Data ↔ Auth/Infra
-- lock exact API routes, DTO schemas, error envelopes, state transitions, and migration boundaries so downstream slices never guess upstream contracts
-- identify cross-file impacts
-
-### Phase 4: Implementation & Seam Verification (code)
-
-- **For complex tasks:** Set up isolated workspace via `$worktree`
-- **For plan with independent tasks:** Use subagent execution via `$sdd`
-- **For all code changes:** Follow TDD cycle via `$tdd` (RED-GREEN-REFACTOR)
-- **For cross-module / cross-domain slices (SILC Gate):** Implement in dependency order (Schema/Contract -> Producer -> Consumer) and verify each integration seam before advancing to the next slice
-- run tests/docs as workflow requires
-
-### Phase X: Verification & Memory Write-Back (always last)
-
-1. Run `$codex-execution-quality-gate` or `$gate` (plus `check_spec.py` when `.codex/specs/` exists and `$visual-gate` when UI changes).
-2. If gate fails, fix blockers and rerun.
-3. Synchronize project memory per `unified-memory-architecture.md` (log decisions via `decision_logger.py`, update touched role docs via `update_role_docs.py`, and checkpoint multi-step progress via `generate_session_summary.py`).
-4. Do not declare completion before gate decision and memory write-back.
-5. Use `$finish` to handle branch completion if using worktree.
-
-## Reference Files
-
-- `references/workflow-routing-contract.json`: machine-checkable routing contract for modes, overlays, output fields, and the shared confirmation policy.
-- `references/thinking-partner-mode.md`: use only when collaborative option analysis is requested.
-- `references/devils-advocate-mode.md`: use only when explicit challenge/risk probing is requested.
-- `references/teaching-mode-spec.md`: use when user asks for code walkthrough, explanation, or teaching.
-- `references/workflow-scrum.md`: use when the request maps to Scrum ceremonies, story readiness, or release readiness.
-- `references/workflow-create.md`: execution template for new feature workflows.
-- `../.workflows/prototype.md`: alias workflow for MVP/fullstack prototype execution.
-- `references/workflow-debug.md`: execution template for debugging workflows.
-- `references/workflow-review.md`: execution template for review workflows.
-- `references/workflow-refactor.md`: execution template for refactoring workflows.
-- `references/workflow-deploy.md`: execution template for deployment workflows.
-- `references/workflow-handoff.md`: execution template for session handoff workflows.
-- `references/workflow-plan.md`: execution template for planning and BMAD Phase 1-2 workflows.
-- `../.workflows/plan.md`: alias workflow for planning and BMAD Phase 1-2.
-- `../.workflows/debug.md`: alias workflow for 4-phase debugging.
-- `../.workflows/create.md`: alias workflow for build-mode execution.
-- `../.workflows/review.md`: alias workflow for review plus written-output quality checks.
-- `../.workflows/deploy.md`: alias workflow for ship preparation and full gate.
-- `../.workflows/handoff.md`: alias workflow for session transfer and summary generation.
-- `../.workflows/refactor.md`: alias workflow for restructuring and simplifying code.
-
-## Helper Script
-
-- `scripts/explain_code.py`: optional context helper for functions, imports, and imported-by mapping.
-- See `skills/.system/REGISTRY.md` for full script paths.
-
-## Script Invocation Discipline
-
-1. Always run `--help` before invoking a script.
-2. Treat scripts as black-box helpers and prefer direct execution over source inspection.
-3. Read script source only when customization or bug fixing is required.
+| Signals | Mode |
+| --- | --- |
+| what if, options, no code yet | brainstorm |
+| think with me, help me decide | thinking-partner |
+| build, create, implement | implement |
+| test first, red-green | tdd |
+| error, bug, broken | debug |
+| review, audit | review |
+| challenge this, red team | devils-advocate |
+| explain, teach | teach |
+| deploy, release, ship | ship |
 
 ## Overrides
 
-- "skip test": remove test step and warn quality confidence is reduced.
-- "no docs": remove docs step and warn maintainability confidence is reduced.
-- "just do it": default to build workflow, show a brief step plan, and proceed within the stated scope using safe, reversible defaults; pause only for a material decision or risk authorization required by the shared confirmation policy.
-- "skip plan": allow for simple scope; for complex scope state the planning risk, then honor the explicit request unless a material decision or risk boundary still requires confirmation.
+- "skip test": drop the test step and say that confidence is lower.
+- "no docs": drop the docs step and say maintainability evidence is missing.
+- "just do it": lean build, inside the stated scope, with a reversible default.
+- "skip plan": allowed for small and medium scope. For large scope, name the planning risk, then follow the explicit request unless a material decision is still open.
 
-## Scope Heuristic
+## Output contract
 
-- small: 1-3 files, single concern
-- medium: 4-10 files, multiple concerns
-- large: 10+ files or architectural impact
-
-## Output Contract
-
-Return fenced JSON in conversation:
+Return this object only for a requested route report or structured integration. Otherwise use the route without printing it:
 
 ```json
 {
@@ -251,4 +92,11 @@ Return fenced JSON in conversation:
 }
 ```
 
-Primary execution remains sequential by default. Native Codex custom agents can participate when they are installed and explicitly selected.
+`steps` lists the path you will actually run, not the unused deep chain. Default execution is sequential. A native subagent runs only when it is installed and the `$sdd` rules allow it.
+
+## References
+
+- `references/workflow-routing-contract.json` — modes, confirmation policy, depth policy, required output fields.
+- `references/workflow-create.md`, `workflow-plan.md`, `workflow-debug.md`, `workflow-review.md`, `workflow-refactor.md`, `workflow-deploy.md`, `workflow-handoff.md`, `workflow-scrum.md` — load the one that matches the route.
+- `references/thinking-partner-mode.md`, `devils-advocate-mode.md`, `teaching-mode-spec.md` — load only for that mode.
+- `scripts/explain_code.py` — optional map of functions and imports during teaching. Run `--help` before the first call.

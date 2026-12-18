@@ -1,5 +1,7 @@
 # Feedback Tracker Spec
 
+Log the user's correction of a file in this repo. Examples below show fields, not code to copy into the project.
+
 ## Purpose
 
 Track user fixes made on AI-generated code so future generations can avoid repeated mistakes. The feedback loop turns manual corrections into learned patterns.

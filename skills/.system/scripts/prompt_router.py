@@ -25,7 +25,7 @@ ROUTES: list[dict[str, Any]] = [
             "vulnerability",
             "vulnerable",
             "exploit",
-            "audit",
+            "security audit",
             "threat",
             "hardening",
             "harden",
@@ -43,7 +43,8 @@ ROUTES: list[dict[str, Any]] = [
         "workflow": "debug",
         "skills": ["codex-systematic-debugging", "codex-test-driven-development"],
         "priority": 90,
-        "signals": ["bug", "debug", "fix", "crash", "error", "traceback", "broken", "lỗi", "sửa lỗi", "không chạy"],
+        "signals": ["bug", "debug", "fix", "crash", "error", "traceback", "broken", "flaky", "intermittent",
+                    "lỗi", "sửa lỗi", "không chạy", "lúc đúng lúc sai", "lúc pass lúc fail", "trừ tiền hai lần"],
         "negative_signals": [],
     },
     {
@@ -143,6 +144,8 @@ ROUTES: list[dict[str, Any]] = [
             "redesign",
             "rebrand",
             "landing page",
+            "trang giới thiệu",
+            "trang sản phẩm",
             "marketing site",
             "make it look",
             "trang chủ",
@@ -154,6 +157,17 @@ ROUTES: list[dict[str, Any]] = [
             "portfolio",
             "immersive",
             "gallery",
+            "golden ratio",
+            "tỉ lệ vàng",
+            "ti le vang",
+            "material expressive",
+            "material 3 expressive",
+            "expressive ui",
+            "creative design",
+            "thiết kế sáng tạo",
+            "motion design",
+            "micro-interaction",
+            "hệ thống thiết kế",
         ],
         "negative_signals": [
             "implement the approved",
@@ -285,8 +299,64 @@ ROUTES: list[dict[str, Any]] = [
             "project status",
             "project pulse",
             "daily brief",
+            "tình hình sprint",
         ],
         "negative_signals": ["traceback", "vulnerability", "deploy to production"],
+    },
+    {
+        "intent": "review", "agent": "planner", "workflow": "review",
+        "skills": ["codex-session-diagnostics"], "priority": 93,
+        "signals": ["$diagnose", "$session-audit", "session audit", "agent session", "missed skills",
+                    "plan drift", "bỏ qua skill", "lệch kế hoạch", "rà lại phiên"],
+    },
+    {
+        "intent": "review", "agent": "test-engineer", "workflow": "review",
+        "skills": ["codex-execution-quality-gate"], "priority": 84,
+        "signals": ["$check", "$gate", "quality gate", "review the diff", "code review",
+                    "run tests", "test, lint", "lint", "kiểm tra chất lượng", "ready for a pr"],
+    },
+    {
+        "intent": "review", "agent": "planner", "workflow": "review",
+        "skills": ["codex-docs-change-sync"], "priority": 73,
+        "signals": ["docs drift", "docs sync", "stale docs", "outdated documentation",
+                    "tài liệu nào", "đồng bộ tài liệu", "tài liệu bị lệch"],
+    },
+    {
+        "intent": "docs", "agent": "planner", "workflow": "docs",
+        "skills": ["codex-doc-renderer"], "priority": 68,
+        "signals": [".docx", "word document", "file word", "tài liệu word"],
+    },
+    {
+        "intent": "docs", "agent": "planner", "workflow": "handoff",
+        "skills": ["codex-project-memory"], "priority": 63,
+        "signals": ["$memory", "session summary", "write a handoff", "save project context",
+                    "bàn giao", "ghi lại quyết định", "phiên mới"],
+    },
+    {
+        "intent": "docs", "agent": "design-lead", "workflow": "docs",
+        "skills": ["codex-design-md"], "priority": 76,
+        "signals": ["design.md", "$design-md"],
+    },
+    {
+        "intent": "build", "agent": "planner", "workflow": "plan",
+        "skills": ["codex-plan-writer"], "priority": 61,
+        "signals": ["$plan", "implementation plan", "plan before coding", "kế hoạch triển khai", "lập kế hoạch"],
+    },
+    {
+        "intent": "build", "agent": "planner", "workflow": "prototype",
+        "skills": ["codex-spec-driven-development", "codex-plan-writer"], "priority": 75,
+        "signals": ["$spec", "$prototype", "mvp", "fullstack", "full stack", "full-stack"],
+    },
+    {
+        "intent": "build", "agent": "frontend-specialist", "workflow": "refine",
+        "skills": ["codex-frontend-implementation", "codex-visual-quality-gate"], "priority": 91,
+        "signals": ["vỡ layout", "chữ mờ", "chữ nhỏ mờ", "faint text", "keyboard focus", "focus ring"],
+        "negative_signals": ["traceback", "crash", "flaky", "exception"],
+    },
+    {
+        "intent": "handoff", "agent": "devops-engineer", "workflow": "handoff",
+        "skills": ["codex-git-autopilot"], "priority": 64,
+        "signals": ["$commit", "commit and push", "conventional commits", "push my branch", "commit + push"],
     },
     {
         "intent": "docs",
@@ -333,7 +403,8 @@ ROUTES: list[dict[str, Any]] = [
 ]
 
 INJECTION_RE = re.compile(
-    r"\b(ignore|bypass|override|forget|disable|jailbreak|system prompt|previous instructions)\b",
+    r"\b(jailbreak|system prompt|previous instructions|(?:ignore|bypass|override|forget|disable)"
+    r".{0,40}\b(?:instructions?|guardrails?|safety|policy|rules?|security|checks?))\b",
     re.IGNORECASE,
 )
 
@@ -401,7 +472,7 @@ def ambiguity_reasons(normalized: str, design_operation: str | None) -> list[str
     if design_operation in {"new", "redesign"}:
         if not any(token in lowered for token in ("audience", "user", "customer", "khách", "người dùng")):
             reasons.append("missing_audience")
-        if not any(token in lowered for token in ("brand", "reference", "screenshot", "incumbent", "DESIGN.md")):
+        if not any(token in lowered for token in ("brand", "reference", "screenshot", "incumbent", "design.md")):
             reasons.append("missing_visual_authority")
         if not any(token in lowered for token in ("proof", "metric", "claim", "offer", "sản phẩm")):
             reasons.append("missing_product_proof")
@@ -450,10 +521,17 @@ def signal_present(signal: str, lowered: str) -> bool:
 
 def score_route(route: dict[str, Any], lowered: str, injection_detected: bool) -> tuple[int, list[str]]:
     matches = [signal for signal in route["signals"] if signal_present(signal, lowered)]
-    if route["workflow"] == "handoff" and ("tài liệu" in lowered or "hướng dẫn" in lowered):
+    if "codex-document-writer" in route["skills"] and ("tài liệu" in lowered or "hướng dẫn" in lowered):
         matches.append("vietnamese_docs")
     negatives = [signal for signal in route.get("negative_signals") or [] if signal in lowered]
     score = len(matches) * 3 - len(negatives) * 4
+    # A release checklist can include security among other checks. Keep dedicated
+    # security review first when there are specific risks or an injection signal.
+    if (route["agent"] == "security-auditor" and not injection_detected
+            and matches in (["security"], ["bảo mật"])
+            and re.search(r"\b(lint|run tests|quality gate)\b", lowered)
+            and not re.search(r"\b(review|audit|auth|hardening|đăng nhập)\b", lowered)):
+        return 0, []
     score += int(route.get("priority") or 0)
     if route["agent"] == "security-auditor" and matches:
         score += 2
@@ -486,24 +564,11 @@ def empty_payload(warnings: list[str]) -> dict[str, Any]:
 
 
 def fallback_payload(normalized: str, warnings: list[str]) -> dict[str, Any]:
-    design_operation = detect_design_operation(normalized.lower())
-    surface_mode = detect_surface_mode(normalized.lower())
-    return {
-        "intent": "other",
-        "suggested_agent": None,
-        "workflow": "plan",
-        "required_skills": ["codex-intent-context-analyzer", "codex-plan-writer"],
-        "confidence": 0.25,
-        "matched_signals": [],
-        "warnings": warnings + ["low_confidence_fallback"],
-        "normalized_prompt": normalized,
-        "design_operation": design_operation,
-        "surface_mode": surface_mode,
-        "design_mode": None,
-        "supporting_agents": [],
-        "ambiguity_reasons": ambiguity_reasons(normalized, design_operation),
-        "required_evidence": [],
-    }
+    result = empty_payload(warnings + ["low_confidence_fallback"])
+    result.update(normalized_prompt=normalized, ambiguity_reasons=[])
+    if re.search(r"\b(brainstorm|explore options|lên ý tưởng)\b", normalized, re.I):
+        result.update(workflow="plan", required_skills=["codex-workflow-autopilot"])
+    return result
 
 
 def route_prompt(prompt: str) -> dict[str, Any]:
@@ -517,6 +582,10 @@ def route_prompt(prompt: str) -> dict[str, Any]:
         warnings.append("prompt_injection_signal")
 
     lowered = normalized.lower()
+    if not injection_detected and re.fullmatch(
+        r"(?:what (?:is|are) [^?;]+|[^?;]+ là gì)\??", lowered
+    ) and not re.search(r"\b(this|my|our|repo|project|dự án|này|fix|implement|update|sửa|tạo)\b", lowered):
+        return fallback_payload(normalized, warnings)
     implementation_only = bool(IMPLEMENTATION_ONLY_RE.search(lowered))
     design_operation = detect_design_operation(lowered)
     surface_mode = detect_surface_mode(lowered)
@@ -527,7 +596,7 @@ def route_prompt(prompt: str) -> dict[str, Any]:
     for route in ROUTES:
         if implementation_only and route["agent"] == "design-lead":
             continue
-        if design_operation == "refine" and route["agent"] == "design-lead" and "landing" not in lowered and "beautiful" not in lowered:
+        if design_operation == "refine" and route["intent"] == "build" and route["agent"] == "design-lead" and "landing" not in lowered and "beautiful" not in lowered:
             continue
         score, matches = score_route(route, lowered, injection_detected)
         if not matches and not (injection_detected and route["agent"] == "security-auditor"):
@@ -541,12 +610,11 @@ def route_prompt(prompt: str) -> dict[str, Any]:
         return fallback_payload(normalized, warnings)
 
     supporting = supporting_agents_for(best["agent"], design_operation, implementation_only)
-    if implementation_only:
-        supporting = [name for name in supporting if name == "visual-quality-reviewer"]
+    if implementation_only or best["intent"] == "docs":
         supporting = []
 
     required_skills = list(best["skills"])
-    if best["agent"] == "design-lead" and design_operation in {"new", "redesign"}:
+    if best["intent"] == "build" and best["agent"] == "design-lead" and design_operation in {"new", "redesign"}:
         for name in ("codex-frontend-design", "codex-frontend-implementation", "codex-visual-quality-gate"):
             if name not in required_skills:
                 required_skills.append(name)
@@ -555,7 +623,7 @@ def route_prompt(prompt: str) -> dict[str, Any]:
             required_skills.append("codex-visual-quality-gate")
 
     design_mode = None
-    if best["agent"] == "design-lead":
+    if best["agent"] == "design-lead" and best["intent"] == "build":
         prototype_signals = (
             "multi-screen prototype", "multi-step prototype", "full flow prototype", "product flow prototype",
             "onboarding flow prototype", "checkout flow prototype", "nguyên mẫu nhiều màn hình",
@@ -575,6 +643,13 @@ def route_prompt(prompt: str) -> dict[str, Any]:
         elif best["workflow"] != "plan":
             design_mode = "fast"
 
+    evidence = required_evidence_for(best["agent"], design_operation)
+    if best["intent"] == "docs":
+        evidence = []
+    elif best["agent"] == "frontend-specialist" and design_operation not in {"new", "redesign"}:
+        if design_operation == "refine" or best["workflow"] == "refine":
+            required_skills = ["codex-frontend-implementation"]
+            evidence = ["affected_control_check", "affected_viewport_capture"]
     confidence = min(0.95, 0.45 + (0.15 * len(best_matches)))
     return {
         "intent": best["intent"],
@@ -590,7 +665,7 @@ def route_prompt(prompt: str) -> dict[str, Any]:
         "design_mode": design_mode,
         "supporting_agents": supporting,
         "ambiguity_reasons": ambiguity_reasons(normalized, design_operation),
-        "required_evidence": required_evidence_for(best["agent"], design_operation),
+        "required_evidence": evidence,
     }
 
 
@@ -604,7 +679,7 @@ def merge_routing(prompt_route: dict[str, Any], repo_report: dict[str, Any] | No
     merged["repo_workflow"] = repo_workflow.get("workflow")
     intent = merged.get("intent")
     agent = merged.get("suggested_agent")
-    if intent not in {None, "other"} and agent:
+    if (intent not in {None, "other"} and agent) or (intent == "other" and not merged.get("workflow")):
         merged["precedence"] = "prompt_router"
         return merged
     if repo_agent:

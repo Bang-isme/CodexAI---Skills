@@ -1,35 +1,34 @@
 # Workflow: Scrum Overlay
 
-Use this workflow when the user request depends on Scrum ceremony output, role handoffs, or sprint governance.
+Use this overlay only when the request depends on a Scrum ceremony, a role handoff, or a sprint decision. A mention of acceptance criteria, an MVP, or a feature is not a ceremony. Those stay on the engineering path (`$spec` or `$create`).
 
-## Trigger Signals
+## Trigger signals
 
-- backlog, story, acceptance criteria, MVP
-- refinement, sprint planning, sprint goal, daily scrum
+- backlog, user story, refinement
+- sprint planning, sprint goal, daily scrum
 - sprint review, retrospective, release readiness
-- Product Owner, Scrum Master, QA handoff, release gate
+- product owner, scrum master, or a Scrum alias (`$sprint-plan`, `$story-ready-check`, `$story-delivery`, `$retro`, `$release-readiness`)
 
-## Decision Rules
+## Decision rules
 
-1. If the story is vague or not sprint-ready, route to `backlog-refinement` first.
-2. If the request is about scope, blockers, or forecasting, route through `scrum-master` before implementation.
-3. If the request is an in-sprint implementation story, keep the engineering workflow but attach Scrum handoffs and verification.
-4. If the request is about shipping, attach `release-readiness` before the final deploy workflow.
+1. A vague story that is not sprint-ready goes to `backlog-refinement` before coding.
+2. Scope, blockers, or forecasting go through `scrum-master` before implementation.
+3. An in-sprint story keeps the engineering workflow and adds the handoff this ceremony needs.
+4. A ship decision adds `release-readiness` before `workflow-deploy.md`.
+5. The overlay never replaces the tests, the security scan, or the confirmation policy.
 
-## Ceremony Mapping
+## Ceremony map
 
 | Situation | Ceremony | Outcome |
 | --- | --- | --- |
-| idea is vague | backlog-refinement | story packet with acceptance criteria |
-| sprint commitment needed | sprint-planning | sprint goal and ownership |
-| blocker surfaced mid-sprint | daily-scrum | replan and unblock |
-| one story moving to done | story-delivery | verified story increment |
-| stakeholder wants demo and feedback | sprint-review | accepted work plus backlog updates |
-| team wants process improvement | retrospective | action items for next sprint |
-| team wants to decide if it is safe to ship | release-readiness | ship/no-ship plus rollback notes |
+| idea is vague | backlog-refinement | story with acceptance criteria |
+| sprint commitment | sprint-planning | sprint goal and owners |
+| blocker mid-sprint | daily-scrum | unblock or replan |
+| one story moving to done | story-delivery | verified increment |
+| demo and stakeholder feedback | sprint-review | accepted work plus backlog updates |
+| process improvement | retrospective | actions for the next sprint |
+| ship or no-ship | release-readiness | decision plus rollback notes |
 
-## Recommended Action
+## Kit
 
-- If the project lacks a local `.agent` kit, recommend `codex-scrum-subagents`.
-- If a local `.agent` kit already exists, map the request to the matching ceremony workflow and role set.
-- Never let Scrum overlay replace the underlying engineering quality gate.
+Recommend `codex-scrum-subagents` when the project has no local `.agent` kit. If the kit exists, use the matching ceremony file instead of inventing a second process.

@@ -2,7 +2,7 @@
 name: debug
 description: Use for bug reports, flaky or intermittent failures, broken behavior, and root-cause investigation before editing.
 trigger: $debug
-loads: [codex-workflow-autopilot, codex-systematic-debugging, codex-test-driven-development, codex-execution-quality-gate]
+loads: [codex-systematic-debugging]
 ---
 
 # Workflow Alias: $debug
@@ -12,6 +12,8 @@ loads: [codex-workflow-autopilot, codex-systematic-debugging, codex-test-driven-
 Use for bug reports, broken behavior, regressions, or root-cause investigation.
 
 ## Step Outline
+
+For a reproducible local defect, reproduce, trace the wrong value, then stop if asked only to diagnose. For an authorized fix add a regression test, fix once and verify. Escalate to the following investigation for flaky, cross-layer or unresolved failures. Never enter the implementation phase for a diagnosis-only request.
 
 1. **Activate `codex-systematic-debugging` (`$root-cause`)** — follow the 4-phase process.
 2. **Phase 1: Root Cause Investigation** — read errors carefully, reproduce consistently, check recent changes, gather evidence at each component boundary, trace data flow backward.

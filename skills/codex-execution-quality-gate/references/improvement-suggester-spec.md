@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Generate practical, nearby improvements after task completion, even when the user did not explicitly request a refactor.
+Generate practical improvements for files this task changed, when the user asked for them.
 
 ## When to Run
 
-- After completing a feature
-- After bug-fix stabilization
-- After local refactor
-- Before opening a PR for review
+- The user asked for suggestions, `$suggest`, or "suggest improvements".
+- `auto_gate.py --mode deploy` already includes this check.
+
+Do not run it after an ordinary feature, bugfix, or refactor.
 
 ## Presentation Protocol
 
@@ -21,7 +21,7 @@ Generate practical, nearby improvements after task completion, even when the use
 ## Integration Behavior
 
 - Trigger explicitly via `$suggest` or "suggest improvements".
-- Optional proactive trigger after complex tasks when proactive mode is enabled.
+- Do not run a proactive pass after complex tasks.
 - Do not block completion based on suggestion output.
 
 ## Priority Mapping

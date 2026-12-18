@@ -20,13 +20,13 @@ Use this reference when the user wants collaborative reasoning before execution.
 4. Recommend one option and explain why now.
 5. Convert recommendation to an execution workflow.
 
-## Clarifying Questions
+## Clarifying questions
 
-- What is the main success metric for this task?
-- What cannot be changed (constraints)?
-- What is the acceptable risk level?
-- What is the time budget?
-- What is the rollback tolerance if the plan fails?
+Ask only a question whose answer would change which option wins. Do not run the whole list.
+
+- What must be true when this is done, if the request does not already say it?
+- What cannot change?
+- What is the rollback limit if the preferred option fails?
 
 ## Option Evaluation Matrix
 

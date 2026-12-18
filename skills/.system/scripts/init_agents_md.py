@@ -59,11 +59,12 @@ def sync_companions(repo_root: Path, host: str, dry_run: bool) -> bool:
     for relative, rendered in companion_documents(host):
         path = repo_root / relative
         existing = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
-        if existing != rendered:
+        content, _ = merge_content(existing, rendered)
+        if existing != content:
             changed = True
             if not dry_run:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(rendered, encoding="utf-8", newline="\n")
+                path.write_text(content, encoding="utf-8", newline="\n")
     return changed
 
 
@@ -145,7 +146,7 @@ def check_payload(repo_root: Path, target: str = "all") -> dict[str, Any]:
         for relative, rendered_companion in companion_documents(host):
             companion = repo_root / relative
             current = companion.read_text(encoding="utf-8", errors="replace") if companion.exists() else ""
-            if current != rendered_companion:
+            if current != merge_content(current, rendered_companion)[0]:
                 state = "missing" if not companion.exists() and state == "in_sync" else "drift"
         results.append({"host": host, "path": str(path), "state": state})
     drifted = [item for item in results if item["state"] != "in_sync"]

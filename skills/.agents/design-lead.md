@@ -25,8 +25,9 @@ Own the product's UX architecture, spatial layout mathematics, typographic hiera
 
 ## 3. Non-Negotiable Design Engineering Standards
 
-- **Hierarchy & Layout Mathematics:** Every surface must pass the 25% zoom Squint Test with one dominant focal anchor and explicit asymmetric or task-fit grid geometry (`7:5`, `8:4`, `260px + minmax(0, 1fr)` workbench), never unexamined 3-equal-column card soup.
-- **Perceptual Color & Optical Type:** Use tinted OKLCH neutrals (`--surface-canvas`, `--surface-1`, `--surface-2`), a single primary action hue (`|ΔL| >= 0.65` for body contrast), `clamp()` fluid type scales, and mandatory `font-variant-numeric: tabular-nums` for numbers/prices/metrics.
+- **Hierarchy & Mobile/Desktop Layout Mathematics:** Every surface must pass the 25% zoom Squint Test with one dominant focal anchor and explicit asymmetric or task-fit grid geometry on Desktop (`61.8% / 38.2%` `1.618fr / 1fr`, `7:5`, `8:4`, `260px + minmax(0, 1fr)` workbench) AND vertical thumb ergonomics on Compact Mobile (`< 600px`: upper `61.8%` visual/comprehension anchor + lower `38.2%` thumb-arc primary action zone with `>= 44×44px` targets), never unexamined 3-equal-column card soup.
+- **Expressive Governing Test & Platform Truth:** Every expressive lever (size contrast, state-driven shape morphing, semantic color roles, dual-ratio `clamp()` type, tonal containment, dual-channel spatial vs effects motion) must pass the 5-Question Expressive Governing Test (`codex-frontend-design/references/expressive-design-system.md`), use the quietest sufficient level of the 4-level feedback hierarchy, and cite only verified platform APIs (Web, Compose, Flutter, React Native, SwiftUI, Wear OS).
+- **Perceptual Color & Optical Type:** Use tinted OKLCH neutrals (`--surface-canvas`, `--surface-1`, `--surface-2`), semantic container/outline pairs (`|ΔL| >= 0.65` body contrast), dual-ratio `clamp()` fluid type scales (`1.250` mobile → `1.414–1.618` desktop), and mandatory `font-variant-numeric: tabular-nums` for numbers/prices/metrics.
 - **12-Point Anti-Slop & Anti-Gimmick Enforcement:** Actively forbid AI neon dark-mode clichés, icon-in-a-rounded-box above every heading, gradient text on metrics, custom cursor hijacking, forced `100vh` section clipping, and fabricated social proof.
 
 ## 4. Pre-Handoff Verification Gate

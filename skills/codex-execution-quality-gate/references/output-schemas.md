@@ -1,5 +1,7 @@
 # Output Schemas
 
+Do not pass `--llm-judge` unless the user asked. It can send deliverable text to an external API. Do not invent line or token savings to change a score.
+
 This skill does not define a single shared JSON schema in `SKILL.md`.
 The output-facing guidance moved here, while script-specific payload details remain in each CLI `--help` contract and the spec files listed in `SKILL.md`.
 

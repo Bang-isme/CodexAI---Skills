@@ -5,108 +5,67 @@ load_priority: on-demand
 ---
 
 ## TL;DR
-Load before writing or revising any document, report, proposal, memo, guide, academic paper, or long-form explanation. The goal is reader clarity: correct context, full meaning, professional structure, reliable tone, compact wording, proper diagrams, and polished formatting — without making the reader infer missing intent.
+
+Match the length to the document. Lead with the decision the reader must make. Load one structure reference, not the whole folder.
 
 ## Activation
 
-1. Activate when the task involves drafting, rewriting, summarizing, formatting, or improving documents, reports, memos, proposals, guides, handoffs, emails, academic papers, or formal text.
-2. Activate on `$doc`, `$report`, `$write`, `$diagram`, `$báo-cáo`, "soạn tài liệu", "viết báo cáo", "làm văn bản chuyên nghiệp", "viết rõ ràng hơn", "vẽ sơ đồ".
-3. Auto-load with `codex-reasoning-rigor` when the document is decision-heavy, high-stakes, or evidence-based.
-4. Auto-load with `codex-doc-renderer` when the deliverable is `.docx`.
+Use for drafting or revising a document, report, memo, proposal, guide, handoff, email, academic paper, or other formal text. Also `$doc`, `$report`, `$write`, `$diagram`, `$báo-cáo`, "soạn tài liệu", "viết báo cáo".
 
-## Hard Rules
+Load `codex-reasoning-rigor` when the piece is a high-stakes decision. Load `codex-doc-renderer` when the deliverable is `.docx`.
 
-- Always identify purpose, audience, context, and expected use before choosing wording.
-- Start with the document outcome, not background narration.
-- Use complete sentences with explicit actor, action, object, and outcome.
-- Keep each paragraph focused on one message; do not make the reader infer the point.
-- Be detailed where meaning depends on detail, but remove filler, repeated framing, and synonym stacking.
-- Use humble, reliable wording: state what is verified, what is inferred, and what remains uncertain.
-- Do not overclaim. Avoid "clearly", "obviously", "guaranteed", "always", and "never" unless evidence supports them.
-- For Vietnamese, use natural UTF-8 Vietnamese, correct context labels, and professional but readable wording.
-- Every diagram must answer a specific question. No decorative diagrams.
-- Every report section must earn its place. No empty sections or placeholder text.
+## Rules
 
-## Document Flow
+- Name the reader and the decision before choosing a structure.
+- A memo, email, or chat answer is not a report. Do not add a risk matrix, figure numbers, or empty sections to make it look formal.
+- Start with the outcome. Cut "it is important to note that", "in order to", and synonym stacking.
+- A sentence that decides something names the actor, the action, and the result. Use a table or a fragment when that is easier to scan.
+- Label what is verified, inferred, and unknown. Do not write "clearly", "obviously", "guaranteed", "always", or "never" without evidence.
+- For a Vietnamese report, use natural UTF-8 and open `references/vietnamese-style.md`. A short Vietnamese note can follow `<Chủ thể> <hành động> <đối tượng> để <kết quả>`.
+- A diagram must answer one question. Skip it when a sentence or a table is enough.
+- No placeholder sections.
 
-Before drafting:
+## Example
 
-1. Determine document type and reader.
-2. Pick the matching structure:
-   - For reports → `references/report-structures.md`
-   - For general documents → `references/document-types.md`
-   - For academic/university work → `references/academic-report-patterns.md`
-3. Add diagrams where visual explanation is needed → `references/diagram-patterns.md`
-4. Apply content writing patterns → `references/content-writing-patterns.md`
-5. Apply sentence rules from `references/sentence-quality.md`.
-6. Apply reliability rules from `references/tone-reliability.md`.
-7. Apply Vietnamese wording rules from `references/vietnamese-style.md` when writing Vietnamese.
-8. Apply formatting rules from `references/formatting.md`.
+Weak: "It is important to note that the team should consider potentially looking into the checkout contrast issue to ensure a seamless experience."
 
-## Diagram Integration Protocol
+Better: "Checkout body text is `#9CA3AF` on white, about 2.5:1. Set it to `#1A1C1E` (above 4.5:1) and add a 2px focus ring on Pay. Do not redesign the grid."
 
-When the document needs visual explanation:
+Vietnamese: "Chữ tổng tiền ở trang thanh toán đang dưới 4.5:1. Đổi màu chữ sang `#1A1C1E` và thêm vòng focus 2px cho nút Thanh toán. Giữ nguyên lưới."
 
-1. Check `references/diagram-patterns.md` → Diagram Selection Decision Table
-2. Choose the simplest diagram type that answers the reader's question
-3. Use Mermaid syntax for rendered documents, ASCII for plain text
-4. Add a caption/title before every diagram
-5. Limit: max 15 nodes per diagram, split if larger
-6. Verify render before delivering
+## Load one file
 
-### Quick Diagram Dispatch
+1. Pick the reader and the decision.
+2. Load the one structure file the router names. Leave the others closed.
+3. The diagram table below is enough for a single diagram. Open `references/diagram-patterns.md` only when the type is missing from the table or the render fails.
+4. Open `references/sentence-quality.md` or `references/tone-reliability.md` only when a draft is padded, vague, or overclaiming.
+5. Open `references/formatting.md` only when headings, tables, or spacing are the task.
 
-| Need | Diagram Type | Mermaid Keyword |
-|---|---|---|
-| System architecture | Flowchart with subgraphs | `flowchart TB` |
-| API interaction flow | Sequence diagram | `sequenceDiagram` |
-| Database schema | ER diagram | `erDiagram` |
-| Status/workflow transitions | State diagram | `stateDiagram-v2` |
-| Project timeline | Gantt chart | `gantt` |
-| Branch strategy | Git graph | `gitGraph` |
-| Feature breakdown | Mind map | `mindmap` |
-| Distribution/proportion | Pie chart | `pie` |
-| Milestone overview | Timeline | `timeline` |
-
-## Report Type Router
-
-| Signal in User Request | Load Reference |
-|---|---|
-| "báo cáo tiến độ", "progress report" | `references/report-structures.md` → Progress Report |
-| "phân tích", "analysis", "analytical" | `references/report-structures.md` → Analytical Report |
-| "đề xuất", "proposal" | `references/report-structures.md` → Proposal |
-| "sprint report", "release notes" | `references/report-structures.md` → Sprint Report |
-| "incident", "postmortem", "sự cố" | `references/report-structures.md` → Incident Report |
+| Signal | Load |
+| --- | --- |
+| "báo cáo tiến độ", "progress report", "phân tích", "analysis", "đề xuất", "proposal", "sprint report", "release notes", "incident", "postmortem", "sự cố" | `references/report-structures.md` (the matching section only) |
 | "đồ án", "assignment", "bài tập lớn", "luận văn" | `references/academic-report-patterns.md` |
-| "memo", "update", "thông báo" | `references/document-types.md` → Business Memo |
-| "hướng dẫn", "guide", "tutorial" | `references/document-types.md` → User Guide |
-| "handoff", "bàn giao" | `references/document-types.md` → Session Handoff |
-| "README", "documentation" | `references/content-writing-patterns.md` → README Template |
+| "memo", "update", "thông báo", "hướng dẫn", "guide", "handoff", "bàn giao" | `references/document-types.md` (the matching section only) |
+| "README", "documentation" | `references/content-writing-patterns.md` |
 
-## Quality Gate (Before Delivery)
+## Diagram dispatch
 
-Before delivering any document:
+Use Mermaid in a rendered document and ASCII in plain text. Put a title before the diagram. Split a diagram that would pass 15 nodes.
 
-- [ ] First section answers the reader's primary question
-- [ ] Every claim backed by evidence
-- [ ] Tables used for comparisons, not narratives
-- [ ] Every diagram has a caption and answers a specific question
-- [ ] Metrics shown with target vs actual
-- [ ] Clear "Next Steps" or "Required Decision" section
-- [ ] Risks listed with severity AND mitigation
-- [ ] For Vietnamese: proper section headings and figure/table numbering
-- [ ] Scannable: headings + tables alone convey the gist
-- [ ] No wall-of-text paragraphs (max 5-6 lines per paragraph)
-- [ ] No "empty calories" phrases ("it is important to note that...", "in order to...")
+| Need | Mermaid |
+| --- | --- |
+| System architecture | `flowchart TB` |
+| API interaction | `sequenceDiagram` |
+| Database schema | `erDiagram` |
+| Status transitions | `stateDiagram-v2` |
+| Project timeline | `gantt` |
+| Branch strategy | `gitGraph` |
+| Feature breakdown | `mindmap` |
+| Proportion | `pie` |
+| Milestones | `timeline` |
 
-## Reference Files
+## Before delivery
 
-- `references/document-types.md`: templates for reports, memos, proposals, guides, handoffs, summaries, and executive updates.
-- `references/report-structures.md`: 8 report types — progress, analytical, proposal, comparison, sprint, incident, research, and Vietnamese academic.
-- `references/diagram-patterns.md`: complete Mermaid diagram reference — flowchart, sequence, ER, state, Gantt, C4, journey, mindmap, pie, gitGraph, timeline + ASCII alternatives + quality rules.
-- `references/content-writing-patterns.md`: PREP framework, heading hierarchy, active voice, "So What?" test, Vietnamese content patterns, anti-patterns, and README template.
-- `references/academic-report-patterns.md`: Vietnamese university report template — 6 chapters, cover page, TOC, figure/table lists, formatting standards, citation guide, and common academic phrases.
-- `references/sentence-quality.md`: sentence patterns that keep meaning complete, compact, and easy to read.
-- `references/tone-reliability.md`: humility, evidence wording, uncertainty, and confidence calibration.
-- `references/vietnamese-style.md`: Vietnamese document labels, wording patterns, and anti-filler rules.
-- `references/formatting.md`: professional headings, tables, bullets, spacing, and scan-friendly layout rules.
+Memo, email, or short answer: the first lines state the decision and the ask. Stop there when that is the whole job.
+
+Report: the first section answers the question, a claim that changes a decision names its source, comparisons are tables, each diagram has a caption, and a real risk has a severity and a mitigation. A deciding paragraph stays under about six lines. Vietnamese reports use the headings in `references/vietnamese-style.md`.

@@ -66,6 +66,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--files", default="", help="Optional comma-separated relative files; default is a UI scan")
     parser.add_argument("--apply", action="store_true", help="Write review JSON under .codex/design/reviews")
     parser.add_argument("--capture-manifest", default="", help="Optional responsive capture evidence manifest, relative to project root")
+    parser.add_argument("--review-evidence", default="", help="Optional evidence-weighted design review JSON, relative to project root")
     parser.add_argument("--format", choices=("json", "text"), default="json")
     parser.add_argument("--max-rounds", type=int, default=2, help="Documented inspect/fix round limit")
     return parser.parse_args()
@@ -1765,6 +1766,174 @@ def evaluate_originality_check(candidate: dict, reference: dict) -> dict[str, An
     return result
 
 
+DESIGN_REVIEW_WEIGHTS: dict[str, int] = {
+    "foundations_and_tokens": 20,
+    "visual_hierarchy_and_proportion": 15,
+    "expressive_and_creative_intent": 15,
+    "interaction_states_and_motion": 10,
+    "adaptive_mobile_desktop_layout": 10,
+    "accessibility_and_i18n": 10,
+    "platform_and_code_correctness": 10,
+    "verification_evidence": 10,
+}
+DESIGN_REVIEW_STATUS_FACTOR: dict[str, float] = {
+    "pass": 1.0,
+    "partial": 0.5,
+    "fail": 0.0,
+}
+_BLOCKING_REVIEW_CATEGORIES = frozenset({
+    "accessibility_and_i18n",
+    "adaptive_mobile_desktop_layout",
+})
+
+
+def evaluate_design_review_evidence(document: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate an evidence-weighted 8-category design review without overriding blockers."""
+    if not isinstance(document, dict):
+        return _finish(
+            [_issue("invalid-review-document", "Review evidence document must be a JSON object.")],
+            score=None,
+            blocker_override=False,
+        )
+
+    checks = document.get("checks")
+    if not isinstance(checks, dict):
+        return _finish(
+            [_issue("invalid-review-document", "'checks' must be a JSON object.")],
+            score=None,
+            blocker_override=False,
+        )
+
+    issues: list[dict[str, Any]] = []
+    missing = sorted(set(DESIGN_REVIEW_WEIGHTS) - set(checks))
+    unknown = sorted(set(checks) - set(DESIGN_REVIEW_WEIGHTS))
+    for name in missing:
+        issues.append(_issue("missing-review-category", f"Missing review category: {name}."))
+    for name in unknown:
+        issues.append(_issue("unknown-review-category", f"Unknown review category: {name}."))
+
+    earned = 0.0
+    applicable = 0
+    breakdown: dict[str, dict[str, Any]] = {}
+    has_category_fail = False
+    blocker_reasons: list[str] = []
+
+    raw_blockers = document.get("blockers")
+    if isinstance(raw_blockers, list):
+        for entry in raw_blockers:
+            if isinstance(entry, str) and entry.strip():
+                blocker_reasons.append(entry.strip())
+            elif isinstance(entry, dict) and str(entry.get("description") or "").strip():
+                blocker_reasons.append(str(entry["description"]).strip())
+
+    for category, weight in DESIGN_REVIEW_WEIGHTS.items():
+        if category not in checks:
+            continue
+        item = checks[category]
+        if not isinstance(item, dict):
+            issues.append(_issue("invalid-review-category", f"'{category}' must be a JSON object."))
+            continue
+        status = item.get("status")
+        evidence = item.get("evidence")
+        if status not in {"pass", "partial", "fail", "na"}:
+            issues.append(_issue(
+                "invalid-category-status",
+                f"'{category}.status' must be pass, partial, fail, or na.",
+            ))
+            continue
+        if not isinstance(evidence, str) or not evidence.strip():
+            issues.append(_issue(
+                "missing-category-evidence",
+                f"'{category}.evidence' must supply concrete verification evidence.",
+            ))
+            continue
+
+        is_blocker = bool(item.get("blocker")) or (
+            status == "fail" and category in _BLOCKING_REVIEW_CATEGORIES
+        )
+        if status == "fail":
+            has_category_fail = True
+        if is_blocker:
+            blocker_reasons.append(f"{category}: {evidence.strip()}")
+
+        points: float | None
+        if status == "na":
+            points = None
+        else:
+            applicable += weight
+            points = weight * DESIGN_REVIEW_STATUS_FACTOR[status]
+            earned += points
+
+        breakdown[category] = {
+            "status": status,
+            "weight": weight,
+            "points_earned": points,
+            "evidence": evidence.strip(),
+            "blocker": is_blocker,
+        }
+
+    if issues:
+        return _finish(
+            issues,
+            score=None,
+            breakdown=breakdown,
+            blocker_override=bool(blocker_reasons),
+            blockers=blocker_reasons,
+        )
+
+    if applicable == 0:
+        return _finish(
+            [_issue("no-applicable-categories", "All review categories are 'na'; a score cannot be computed.")],
+            score=None,
+            breakdown=breakdown,
+            blocker_override=bool(blocker_reasons),
+            blockers=blocker_reasons,
+        )
+
+    score = round((earned / applicable) * 100, 1)
+    if score >= 90:
+        interpretation = "Strong evidence of release readiness; still verify any open risks or capture gaps."
+    elif score >= 75:
+        interpretation = "Good foundation; close remaining partial checks before final handoff."
+    elif score >= 60:
+        interpretation = "Significant design or adaptation gaps remain."
+    else:
+        interpretation = "Not ready for release without substantial structural remediation."
+
+    blocker_override = bool(blocker_reasons)
+    if blocker_override:
+        issues.append(_issue(
+            "blocker-override",
+            f"Release blocked regardless of numeric score ({score}): {'; '.join(blocker_reasons)}",
+        ))
+
+    if blocker_override or score < 60:
+        final_status = "fail"
+    elif score < 75 or has_category_fail:
+        final_status = "warn"
+    else:
+        final_status = "pass"
+
+    return {
+        "status": final_status,
+        "ok": final_status == "pass",
+        "score": score,
+        "earned_weighted_points": round(earned, 2),
+        "applicable_weight": applicable,
+        "excluded_weight": 100 - applicable,
+        "blocker_override": blocker_override,
+        "blockers": blocker_reasons,
+        "interpretation": interpretation,
+        "breakdown": breakdown,
+        "issues": issues,
+        "warnings": [item for item in issues if item.get("severity") == "warning"],
+        "disclaimer": (
+            "This score summarizes supplied evidence only. It never replaces rendered responsive "
+            "capture evidence or overrides blocking accessibility, overflow, or task-completion defects."
+        ),
+    }
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -1773,14 +1942,22 @@ def main() -> int:
         project_root = Path(args.project_root).expanduser().resolve()
         if not project_root.is_dir():
             raise NotADirectoryError(f"Project root does not exist or is not a directory: {project_root}")
-        files = [part.strip() for part in args.files.split(",") if part.strip()]
-        payload = build_report(project_root, files, args.apply, args.max_rounds, args.capture_manifest or None)
+        if args.review_evidence:
+            evidence_path = confined(project_root, args.review_evidence)
+            document = json.loads(evidence_path.read_text(encoding="utf-8"))
+            payload = evaluate_design_review_evidence(document)
+        else:
+            files = [part.strip() for part in args.files.split(",") if part.strip()]
+            payload = build_report(project_root, files, args.apply, args.max_rounds, args.capture_manifest or None)
     except Exception as exc:
         payload = {"status": "error", "message": str(exc)}
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 1
     if args.format == "text":
-        print(f"{payload['status']}: blocking={payload.get('blocking_count', 0)}")
+        if "score" in payload:
+            print(f"{payload['status']}: score={payload['score']} blocker_override={payload.get('blocker_override', False)}")
+        else:
+            print(f"{payload['status']}: blocking={payload.get('blocking_count', 0)}")
     else:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0 if payload.get("status") in {"pass", "warn", "dry_run"} else 1

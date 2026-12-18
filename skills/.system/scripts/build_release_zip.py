@@ -40,7 +40,6 @@ EXCLUDED_SUFFIXES = {
     ".bak",
 }
 DEFAULT_ALLOWED_TOP_LEVEL = {
-    ".agents",
     ".claude-plugin",
     ".codex-plugin",
     ".cursor-plugin",
@@ -55,6 +54,16 @@ DEFAULT_ALLOWED_TOP_LEVEL = {
     "README.md",
     "docs",
 }
+# Exact paths outside the top-level trees. `.agents/` is not a tree allowlist:
+# a local skills install under that directory must not enter the archive.
+EXACT_RELEASE_FILES = frozenset(
+    {
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".cursor/rules/codexai-core.mdc",
+        ".agents/plugins/marketplace.json",
+    }
+)
 
 
 def default_project_root() -> Path:
@@ -69,6 +78,14 @@ def default_output(project_root: Path) -> Path:
 
 def rel_posix(root: Path, path: Path) -> str:
     return path.relative_to(root).as_posix()
+
+
+def is_allowed_release_path(relative_path: str) -> bool:
+    normalized = relative_path.replace("\\", "/")
+    if normalized in EXACT_RELEASE_FILES:
+        return True
+    top_level = normalized.split("/", 1)[0]
+    return top_level in DEFAULT_ALLOWED_TOP_LEVEL
 
 
 def is_excluded(relative_path: str) -> bool:
@@ -94,8 +111,7 @@ def iter_release_files(project_root: Path, include_tests: bool = True, skipped_s
         if not item.is_file():
             continue
         rel = rel_posix(project_root, item)
-        top_level = rel.split("/", 1)[0]
-        if top_level not in DEFAULT_ALLOWED_TOP_LEVEL:
+        if not is_allowed_release_path(rel):
             continue
         if not include_tests and (rel == "skills/tests" or rel.startswith("skills/tests/")):
             continue
@@ -122,7 +138,9 @@ def build_zip(project_root: Path, output_path: Path, include_tests: bool, dry_ru
             "directories": sorted(EXCLUDED_DIR_NAMES),
             "suffixes": sorted(EXCLUDED_SUFFIXES),
             "symlinks": "skipped",
+            "exact_files": sorted(EXACT_RELEASE_FILES),
         },
+        "exact_files_included": [entry for entry in entries if entry in EXACT_RELEASE_FILES],
         "skipped_symlinks": skipped_symlinks,
         "skipped_symlinks_count": len(skipped_symlinks),
         "sample_entries": entries[:20],

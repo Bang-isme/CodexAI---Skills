@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [19.1.0] - 2026-12-19
+
+### Added
+- **Expressive Design System & Creative Art Direction (`codex-frontend-design/references/expressive-design-system.md`):** Added the 8 product-first expressive principles, the 5-Question Expressive Governing Test, 6 expressive levers (size flexibility, state-driven shape morphing, semantic color roles, dual-ratio variable typography, intentional tonal containment, and dual-channel physics motion), 5 creative structural archetypes (*Editorial Kinetic*, *Precision Workbench*, *Tactile Expressive*, *Architectural Swiss*, *Atmospheric Showcase*), 4-level feedback escalation hierarchy, RTL/i18n logical-property discipline, and an honest cross-platform support matrix (Web, Jetpack Compose Material 3, Wear OS, Flutter, React Native, SwiftUI).
+- **Mobile + Desktop Golden Proportions (`golden-ratio-grids.md`, `typography-harmonic-scales.md`, `layout-adaptation.md`, `mobile-rules.md`):** Extended golden ratio (`φ = 1.618`, `61.8% / 38.2%`) symmetrically across Desktop horizontal X-axis grids (`1.618fr / 1fr`, List-Detail `38.2% / 61.8%`, Phi Triad, `16 / 10`) AND Mobile vertical Y-axis thumb ergonomics (upper `61.8%` visual anchor + lower `38.2%` one-handed thumb action dock with `svh`/`dvh` and `env(safe-area-inset-bottom)`, portrait `1 / 1.618` cards, Fibonacci step-down gutters, `>= 44×44px` / `48×48dp` target floor, Compact/Medium/Expanded/Large/Extra-Large window size classes, `@container` golden cards, and mobile `1.250` → desktop `1.414–1.618` dual-ratio `clamp()` type).
+- **Dual-Channel Motion, Shape Morphing & Creative Starter Recipes (`anti-slop-borders-motion.md`, `rounding-visual-balance.md`, `motion.md`, `micro-interactions.md`, `craft-recipes.md`, `design-system.css`):** Separated interruptible spatial motion (`Expo-Out` or CSS `linear()` expressive springs) from monotonic effects (`opacity`/tint with zero overshoot), added state-driven shape morphing (`.shape-morph`), progressive `document.startViewTransition` & CSS scroll-driven reveals, semantic `--primary-container`/`--outline-variant` tokens, and replaced legacy `0.01ms` / `max-height` / `width` snippets with designed still frames, `grid-template-rows` disclosures, and compositor-safe `scaleX` bars.
+- **Deterministic Evidence-Weighted Design Scorer (`visual_quality_gate.py`):** Added `evaluate_design_review_evidence` and `--review-evidence <json>` across 8 weighted categories (100 points total, `na`-normalized) with a strict Blocker Override Rule so accessibility, overflow, or missing-capture blockers always fail regardless of numeric score.
+- **Lean Workflows, Intent Budget & Native Install Roundtrip Contracts:** Lean default/deep paths across core discipline skills, bounded startup hook (`runtime_hook.py`), and new regression suites (`test_git_scope.py`, `test_install_roundtrip.py`, `test_intent_budget.py`, `test_lean_craft.py`, `test_lean_workflows.py`, `test_frontend_expressive_golden_ratio.py`).
+
+### Changed
+- Strengthened `design-lead`, `frontend-specialist`, and `visual-quality-reviewer` playbooks plus `prompt_router.py` routing signals for Vietnamese and English golden ratio (`tỉ lệ vàng`), Material Expressive, creative design, and motion design requests.
+- Enriched `color-oklch.md` and `directions.md` with full semantic role pairing, post-overlay contrast verification, dynamic-color brand fallbacks, and desktop+mobile structural direction axes.
+
 ## [19.0.0] - 2026-12-18
 
 ### Added

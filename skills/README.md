@@ -6,7 +6,7 @@
 
 | Surface | Location or behavior |
 | --- | --- |
-| Version | `19.0.0` |
+| Version | `19.1.0` |
 | Codex plugin and marketplace | `../.codex-plugin/plugin.json`, `../.agents/plugins/marketplace.json` |
 | Claude Code plugin and marketplace | `../.claude-plugin/plugin.json`, `../.claude-plugin/marketplace.json`, `../hooks/hooks.json` |
 | Cursor plugin and marketplace | `../.cursor-plugin/plugin.json`, `../.cursor-plugin/marketplace.json` |
@@ -67,9 +67,9 @@ Reasoning Rigor
 
 | Skill | Notes |
 | --- | --- |
-| `codex-frontend-design` | Fast path for a page/component, full route/state prototype flow for multi-screen work, and studio when options or a new identity are requested |
-| `codex-frontend-implementation` | React, Next.js, Tailwind, shadcn, GSAP recipes; native CodexAI craft patterns; OKLCH starter stylesheet |
-| `codex-visual-quality-gate` | Route/state responsive capture and evidence validation; missing browser or review remains `DEGRADED` |
+| `codex-frontend-design` | Fast path for a page/component, prototype flow for multi-screen work, studio directions, `expressive-design-system.md` (5-question governing test, 6 expressive levers, 5 creative archetypes, cross-platform matrix), and mobile+desktop golden proportions |
+| `codex-frontend-implementation` | React, Next.js, Tailwind, shadcn, GSAP recipes; dual-channel spatial/effects motion, state shape morphing, `@container` golden cards, and OKLCH `design-system.css` starter |
+| `codex-visual-quality-gate` | Route/state responsive capture, mechanical source checks, and `evaluate_design_review_evidence` blocker-overridden review scoring; missing browser or review remains `DEGRADED` |
 | `codex-design-md` | DESIGN.md contract authoring, scaffold, lint/diff/export wrapper, and reusable design-system source-of-truth workflow |
 | `codex-document-writer` | Report and document templates, sentence-quality rules, reliability tone, Vietnamese style, and formatting guidance |
 | `codex-domain-specialist` | Focused references and starters across frontend, backend, data, DevOps, UX, and debugging |

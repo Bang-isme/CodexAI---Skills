@@ -23,13 +23,21 @@ SKIP_DIR_NAMES = {
     "imagegen",
 }
 SKIP_FILE_NAMES = {".codex-system-skills.marker"}
-STRICT_SKILL_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+STRICT_SKILL_KEYS = {
+    "name",
+    "description",
+    "license",
+    "compatibility",
+    "metadata",
+    "allowed-tools",
+    "disable-model-invocation",
+}
 DOCUMENTED_TOOLS = [
     "view_file",
     "replace_file_content",
     "run_command",
     "grep_search",
-    "glob_search",
+    "find_by_name",
 ]
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n?", re.DOTALL)
 LOAD_PRIORITY_RE = re.compile(r"^load_priority:\s*(.+)$", re.MULTILINE)
@@ -84,6 +92,9 @@ def dump_frontmatter(data: dict[str, Any]) -> str:
             for item in value:
                 lines.append(f"  - {item}")
             continue
+        if isinstance(value, bool):
+            lines.append(f"{key}: {'true' if value else 'false'}")
+            continue
         lines.append(f"{key}: {value}")
     lines.append("---")
     return "\n".join(lines) + "\n"
@@ -105,7 +116,7 @@ def transform_skill_markdown(text: str) -> str:
     if metadata:
         data["metadata"] = metadata
     kept = {key: data[key] for key in ("name", "description") if key in data}
-    for key in ("license", "compatibility", "allowed-tools", "metadata"):
+    for key in ("license", "compatibility", "allowed-tools", "metadata", "disable-model-invocation"):
         if key in data:
             kept[key] = data[key]
     return dump_frontmatter(kept) + "\n" + body.lstrip("\n")
@@ -171,11 +182,20 @@ def workflow_to_skill(text: str, skill_name: str) -> str:
     if loads:
         orchestration = (
             "\n## Orchestration\n\n"
-            f"Load these canonical skills in order (hosts do not resolve a `loads` field): {loads}\n"
+            f"Available handoffs (load only when needed, not as a checklist): {loads}\n"
         )
     if trigger:
         orchestration += f"\nSlash/alias trigger: `{trigger}`\n"
-    header = dump_frontmatter({"name": skill_name, "description": description[:1024]})
+    # Antigravity puts every skill name and description in model context. Workflow
+    # aliases duplicate the canonical skills, so keep them invocable with /workflow-*
+    # and out of autonomous selection where the host supports this flag.
+    header = dump_frontmatter(
+        {
+            "name": skill_name,
+            "description": description[:1024],
+            "disable-model-invocation": True,
+        }
+    )
     return header + "\n" + body.lstrip("\n") + orchestration
 
 

@@ -188,37 +188,20 @@ def test_add_another_user():
 
 **Rule:** Each test must set up and tear down its own state.
 
-## Anti-Pattern 7: Assert Everything at Once
+## Anti-Pattern 7: Several behaviors in one test
 
-**Bad:**
+**Bad:** one test creates a user and asserts identity, defaults, timestamps, and role. A failure does not say which behavior broke, and the name needs "and".
+
+**Good:** one test per behavior. Several asserts are fine when they describe that single outcome.
+
 ```python
-def test_user_creation():
-    user = create_user("Alice", "a@b.com", 30)
-    assert user.name == "Alice"
-    assert user.email == "a@b.com"
-    assert user.age == 30
-    assert user.id is not None
-    assert user.created_at is not None
+def test_new_user_is_active_with_default_role():
+    user = create_user("Alice", "a@b.com")
     assert user.is_active is True
     assert user.role == "user"
 ```
 
-**Good:**
-```python
-def test_user_has_correct_name():
-    user = create_user("Alice", "a@b.com", 30)
-    assert user.name == "Alice"
-
-def test_user_is_active_by_default():
-    user = create_user("Alice", "a@b.com", 30)
-    assert user.is_active is True
-
-def test_user_has_default_role():
-    user = create_user("Alice", "a@b.com", 30)
-    assert user.role == "user"
-```
-
-**Rule:** One assertion per test. "and" in test name = split it.
+**Rule:** Split on behavior, not on assert count. If the name needs "and" for two outcomes, write two tests.
 
 ## Quick Reference
 
@@ -230,4 +213,4 @@ def test_user_has_default_role():
 | Implementation testing | Asserting SQL/API calls | Assert observable behavior |
 | Flaky delays | `sleep()` in tests | Condition-based waiting |
 | Shared state | Tests fail in different order | Isolate state per test |
-| Assert everything | Giant test function | One assertion per test |
+| Several behaviors | One test name with "and" | One test per behavior |

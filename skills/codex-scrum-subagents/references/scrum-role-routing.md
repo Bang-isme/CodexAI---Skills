@@ -1,6 +1,6 @@
 # Scrum Role Routing
 
-Use this table to pick the smallest role set that still gives the team a safe Scrum flow.
+Pick the smallest role set in the matching row. The Load column is a menu: open the one pack skill that matches the file you will change. Do not spawn the whole squad.
 
 ## Core Roles
 

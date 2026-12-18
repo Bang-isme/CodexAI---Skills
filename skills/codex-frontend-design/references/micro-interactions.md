@@ -2,30 +2,49 @@
 
 Patterns below synthesize production-safe motion ideas from [Motion](https://motion.dev/), [GSAP](https://gsap.com/), Framer sites, and loading/accessibility guidance from web.dev. Respect reduced-motion preferences before shipping any of them.
 
-## Base Accessibility Guard
+## Base Accessibility Guard (Designed Still Frame)
+
+Render a stable designed still frame (`opacity: 1; transform: none; filter: none;`) instead of collapsing hidden initial states to `0.01ms` animations:
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .fade-up,
+  .reveal,
+  .text-reveal > span,
+  .toast,
+  .page,
+  .shape-morph,
+  .spring-press {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .skeleton {
+    animation: none !important;
+  }
+  html {
     scroll-behavior: auto !important;
   }
 }
 ```
 
-## 1. Hover Lift
+## 1. Hover Lift (OKLCH Tinted Elevation + Zero-Jank Micro-Shift)
 - Use when: clickable cards, result rows, feature tiles.
-- Duration/easing: `180ms`, `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+- Duration/easing: `180ms`, `cubic-bezier(0.16, 1, 0.3, 1)`.
 - CSS:
 ```css
 .hover-lift {
-  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease;
+  border: 1px solid var(--border-hairline);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 .hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  transform: translateY(-2px);
+  border-color: var(--border-hairline-strong);
+  box-shadow: 0 2px 4px oklch(0.18 0.02 250 / 0.06), 0 16px 36px -8px oklch(0.18 0.02 250 / 0.11);
 }
 ```
 - Avoid when: tables or dense lists would feel jittery.
@@ -120,28 +139,25 @@ document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
 ```
 - Avoid when: the message is blocking or requires detailed explanation.
 
-## 7. Accordion Expand
+## 7. Accordion Expand (Zero-Layout-Shift CSS Grid Disclosure)
 - Use when: FAQ, filters, settings groups.
-- Duration/easing: `220-280ms`, `ease`.
-- JS:
-```js
-document.querySelectorAll("[data-accordion]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const panel = document.getElementById(button.getAttribute("aria-controls"));
-    panel.style.maxHeight = panel.hidden ? `${panel.scrollHeight}px` : "0px";
-    panel.hidden = !panel.hidden;
-  });
-});
-```
-- CSS:
+- Duration/easing: `240ms`, `cubic-bezier(0.16, 1, 0.3, 1)`.
+- CSS & HTML:
 ```css
 .accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.accordion__panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.accordion__inner {
   overflow: hidden;
-  max-height: 0;
-  transition: max-height 260ms ease;
+  min-height: 0;
 }
 ```
-- Avoid when: content height changes significantly after open.
+- Avoid when: dynamic subtrees can instead stay always mounted with `hidden`/`inert` toggling.
 
 ## 8. Focus Glow
 - Use when: forms, command palettes, keyboard navigation.
@@ -268,18 +284,68 @@ document.querySelectorAll("[data-count]").forEach((node) => {
 ```
 - Avoid when: numbers change in real time or exact values matter instantly.
 
-## 15. Progress Bar Sweep
+## 15. Progress Bar Sweep (Compositor-Safe `scaleX`)
 - Use when: uploads, onboarding progress, async tasks with measurable status.
-- Duration/easing: proportional to actual progress; use `120ms` transition smoothing.
+- Duration/easing: proportional to actual progress; `160ms`, `cubic-bezier(0.2, 0, 0, 1)`.
 - CSS:
 ```css
 .progress {
   overflow: clip;
-  border-radius: 999px;
+  border-radius: 9999px;
 }
 .progress__fill {
-  width: calc(var(--progress, 0) * 1%);
-  transition: width 120ms ease-out;
+  inline-size: 100%;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: start center;
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 ```
 - Avoid when: you do not have a real progress estimate and can only fake one.
+
+## 16. State-Driven Shape Morph (Zero Layout Shift)
+- Use when: expressive toggle buttons, filter chips, segmented controls where active/pressed states deserve unmistakable tactile distinction.
+- Duration/easing: `260ms` spatial spring or `180ms` Expo-Out.
+- CSS:
+```css
+.shape-morph {
+  border-radius: var(--radius-full, 9999px);
+  transition: border-radius 260ms var(--ease-spring-expressive, cubic-bezier(0.16, 1, 0.3, 1)),
+              background-color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.shape-morph:active,
+.shape-morph[aria-pressed="true"],
+.shape-morph[aria-selected="true"] {
+  border-radius: var(--radius-12, 0.75rem);
+}
+```
+- Avoid when: dense tabular controls or compact list rows need strict rectangular alignment.
+
+## 17. CSS `linear()` Spatial Spring Press & Tactile Feedback
+- Use when: consumer or expressive UI actions where a springy spatial response communicates physical responsiveness without interrupting repeated clicks.
+- Duration/easing: `320ms` spatial spring (`linear()`), `140ms` monotonic effects (`cubic-bezier(0.2, 0, 0, 1)`).
+- CSS:
+```css
+.spring-press {
+  transition: transform 320ms var(--ease-spring-expressive, cubic-bezier(0.16, 1, 0.3, 1)),
+              background-color 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.spring-press:active {
+  transform: scale(0.96);
+}
+```
+- Avoid when: button is tiny (`< 44px`), destructive, or inside a high-density operational table.
+
+## 18. Progressive Shared-Element View Transition
+- Use when: switching between list and detail views or updating filtered gallery states with meaningful spatial continuity.
+- Guard with feature detection and reduced-motion check before invoking:
+```js
+function transitionView(updateDom) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduced) {
+    updateDom();
+    return;
+  }
+  document.startViewTransition(updateDom);
+}
+```
+- Avoid when: rapid high-frequency typing or sorting makes full-view crossfades feel sluggish.

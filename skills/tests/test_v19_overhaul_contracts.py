@@ -14,7 +14,7 @@ SKILLS_ROOT = REPO_ROOT / "skills"
 class TestV19OverhaulContracts(unittest.TestCase):
     def test_version_alignment(self) -> None:
         version = (SKILLS_ROOT / "VERSION").read_text(encoding="utf-8").strip()
-        self.assertEqual(version, "19.0.0")
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
         targets = [
             SKILLS_ROOT / ".system" / "manifest.json",
             REPO_ROOT / ".codex-plugin" / "plugin.json",
@@ -24,9 +24,13 @@ class TestV19OverhaulContracts(unittest.TestCase):
         ]
         for path in targets:
             payload = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual(payload.get("version"), "19.0.0", str(path))
+            self.assertEqual(payload.get("version"), version, str(path))
         market = json.loads((REPO_ROOT / ".cursor-plugin" / "marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(market["plugins"][0]["version"], "19.0.0")
+        self.assertEqual(market["plugins"][0]["version"], version)
+        for path in SKILLS_ROOT.glob("codex-*/SKILL.md"):
+            for field in path.read_text(encoding="utf-8").split("---", 2)[1].splitlines():
+                if field.startswith("version:"):
+                    self.assertEqual(field.split(":", 1)[1].strip(' "\''), version, str(path))
 
     def test_master_is_compact_and_names_the_one_percent_rule(self) -> None:
         master = (SKILLS_ROOT / "codex-master-instructions" / "SKILL.md").read_text(encoding="utf-8")

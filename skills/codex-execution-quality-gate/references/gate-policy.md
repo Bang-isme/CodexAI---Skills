@@ -1,19 +1,8 @@
 # Gate Policy
 
-## Verification Sequence
+## Which checks run
 
-1. `security_scan.py`
-2. `run_gate.py` (lint + tests)
-3. `bundle_check.py` (optional, warning-only)
-4. `tech_debt_scan.py` (optional, warning-only)
-5. `suggest_improvements.py` (post-task, optional, warning-only)
-6. `predict_impact.py` (pre-edit, optional, warning-only)
-7. `quality_trend.py` (periodic, optional, warning-only)
-8. `ux_audit.py` (pre-UI delivery, optional, warning-only)
-9. `accessibility_check.py` (public-facing pages, optional, warning-only)
-10. `lighthouse_audit.py` (pre-production URL audit, optional, warning-only)
-11. `playwright_runner.py` (E2E setup/execution helper, optional, warning-only)
-12. `with_server.py` (runtime server lifecycle helper, optional, warning-only)
+Modes and blocking names are in `gate-execution-flow.md`. This file is the severity and detector contract. Do not run every script below for an ordinary completion.
 
 ## Blocking Rules
 
@@ -88,7 +77,7 @@ Timeouts are warnings in MVP and do not block completion by themselves.
 - `suggest_improvements.py` runs after task completion as an optional quality enhancer.
 - Findings are advisory and never block completion in MVP.
 - Prioritize top 3 findings when presenting to users, sorted by `high > medium > low`.
-- In proactive mode, auto-run is allowed after complex tasks if context budget permits.
+- Run it when the user asked for suggestions, or when `auto_gate.py --mode deploy` includes that check. Do not run it after an ordinary task.
 
 ## Impact Predictor Policy
 

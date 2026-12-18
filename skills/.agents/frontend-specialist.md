@@ -22,13 +22,14 @@ Own component architecture, semantic HTML, CSS/OKLCH token architecture, client/
 
 ## 3. Non-Negotiable Frontend Engineering Standards
 
-- **Intrinsic, Overflow-Safe Layout:** Use `minmax(0, 1fr)` on grid tracks and `min-width: 0` on flex/grid children so 80-character labels, URLs, or localized Vietnamese text never cause horizontal overflow across `320px–2560px`. Never lock content sections to fixed `height: 100vh`.
+- **Intrinsic, Mobile+Desktop Overflow-Safe Layout:** Use `minmax(0, 1fr)`, `min-width: 0`, and `@container` intrinsic adaptation across `Compact (< 600px)` through `Extra-Large (>= 1600px)` so 80-character labels, URLs, or localized Vietnamese text never overflow across `320px–2560px`. Use `svh`/`dvh` + `env(safe-area-inset-bottom)` for mobile thumb-zone docks; never lock content sections to fixed `height: 100vh`.
+- **RTL, i18n & Platform Truth:** Use CSS logical properties (`padding-inline`, `margin-block`, `inset-inline`, `text-align: start`) for RTL parity, keep `line-height >= 1.16` on Vietnamese display headings, and verify exact library/API versions before implementing (never invent native Compose/Flutter symbols).
 - **Complete 6-State Implementation:** Every interactive view and control must implement real `Default`, `Hover/Focus-Visible`, `Loading (layout-matched skeleton / aria-busy)`, `Empty (guided activation CTA)`, `Error (preserve user input + fieldErrors + retry)`, and `Success / Permission-Denied` states.
 - **UX Golden Rules:**
-  1. **Consistency:** Reuse incumbent tokens, spacing scale (`4/8/12/16/24/32/48/64px`), and button hierarchy (at most one primary CTA per region).
-  2. **Immediate Feedback & Double-Submit Guard:** Disable/lock async submit triggers (`aria-busy="true"`) immediately on click; provide optimistic or clear progress feedback.
+  1. **Consistency:** Reuse incumbent tokens, Fibonacci spacing scale (`8/16/24/40/64/104px`), concentric radii (`Outer = Inner + Padding`), and button hierarchy (at most one primary CTA per region).
+  2. **Immediate Feedback & Double-Submit Guard:** Disable/lock async submit triggers (`aria-busy="true"`) immediately on click; provide optimistic or clear progress feedback following the 4-level escalation hierarchy.
   3. **Error Prevention & Reversible Actions:** Validate constraints before submit, preserve form drafts on failure, and offer Undo/Cancel on destructive flows.
-  4. **Accessibility & Motion Parity:** Semantic landmarks, full keyboard Tab/Escape/Enter operability, `tabular-nums` on all numeric columns, compositor-only animations (`transform`, `opacity`, or `grid-template-rows`), and complete `@media (prefers-reduced-motion: reduce)` parity.
+  4. **Accessibility & Dual-Channel Motion Parity:** Semantic landmarks, full keyboard Tab/Escape/Enter operability, `tabular-nums` on numeric columns, interruptible spatial motion (`Expo-Out` or `linear()` spring) separate from monotonic effects (`opacity`/tint), zero-layout-shift shape morphing, and complete `@media (prefers-reduced-motion: reduce)` designed still-frame parity.
 
 ## 4. Pre-Handoff Verification Gate
 
